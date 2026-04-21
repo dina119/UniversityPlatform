@@ -1,92 +1,68 @@
-# 🎓 Learning Management System (LMS)
+# Learning Management System (LMS)
 
-نظام إدارة محتوى تعليمي يتيح للمدرسين إنشاء كورسات، رفع ملفات، إضافة واجبات (Assignments)، ومتابعة أداء الطلاب، مع واجهة حديثة وسهلة الاستخدام.
+A web-based Learning Management System that enables teachers to create and manage courses, upload learning materials, assign coursework, and track student performance through a clean and user-friendly interface.
 
----
+## Features
 
-##  Features
+- Course management (create, edit, delete)
+- Upload educational resources (PDF, Word documents, videos, and more)
+- Assignment workflow:
+  - Create assignments (file, text, or image)
+  - Student submissions (file upload or external link)
+  - Grading with feedback and score tracking
+- Student enrollment in courses
+- Basic dashboard statistics (students count, files count)
+- Authentication and authorization using ASP.NET Core Identity
 
-* 👨‍🏫 إدارة الكورسات (إنشاء – تعديل – حذف)
-* 📂 رفع ملفات تعليمية (PDF, Word, فيديوهات…)
-* 📝 نظام Assignments (واجبات)
+## Prerequisites
 
-  * رفع واجب (ملف / نص / صورة)
-  * تسليم الطلاب (File / Link)
-  * تصحيح + Feedback + Grade
-*  تسجيل الطلاب في الكورسات
-*  إحصائيات مبدئية (عدد الطلاب / الملفات)
-*  نظام تسجيل دخول باستخدام Identity
-
----
-
-##  Requirements
-
-قبل تشغيل المشروع، تأكد من تثبيت الآتي:
+Before running the project, make sure the following tools are installed.
 
 ### 1. .NET SDK
 
-* الإصدار المطلوب: **.NET 9.0**
-* تحميل من:
-  https://dotnet.microsoft.com/download
+- Required version: .NET 9.0
+- Download: https://dotnet.microsoft.com/download
 
-للتحقق:
+Verify installation:
 
 ```bash
 dotnet --version
 ```
 
----
-
 ### 2. SQL Server
 
-يمكنك استخدام أحد الخيارات:
+You can use one of the following:
 
-* SQL Server Express
-* أو SQL Server Developer
-* أو LocalDB (المرفق مع Visual Studio)
+- SQL Server Express
+- SQL Server Developer
+- LocalDB (included with Visual Studio)
 
-تحميل:
-https://www.microsoft.com/en-us/sql-server/sql-server-downloads
+Download: https://www.microsoft.com/en-us/sql-server/sql-server-downloads
 
----
+### 3. Visual Studio (Optional, Recommended)
 
-### 3. Visual Studio (اختياري لكن مفضل)
+- Visual Studio 2022 or later
+- During installation, select:
+  - ASP.NET and Web Development
 
-* Visual Studio 2022 أو أحدث
-* أثناء التثبيت تأكد من اختيار:
+## Setup and Installation
 
-  * ✅ ASP.NET and Web Development
-
----
-
-## ⚙️ Setup & Installation
-
-### 1. Clone المشروع
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/YOUR_REPO.git
 cd YOUR_REPO
 ```
 
----
-
-### 2. استرجاع الباكدجات
+### 2. Restore dependencies
 
 ```bash
 dotnet restore
 ```
 
----
+### 3. Configure the database connection
 
-### 3. إعداد قاعدة البيانات
-
-افتح ملف:
-
-```bash
-appsettings.json
-```
-
-وعدل Connection String:
+Open `appsettings.json` and update the connection string:
 
 ```json
 "ConnectionStrings": {
@@ -94,65 +70,47 @@ appsettings.json
 }
 ```
 
----
-
-### 4. إنشاء قاعدة البيانات
+### 4. Apply database migrations
 
 ```bash
 dotnet ef database update
 ```
 
----
-
-### 5. تشغيل المشروع
+### 5. Run the application
 
 ```bash
 dotnet run
 ```
 
-ثم افتح المتصفح على:
+Then open the URL shown in the terminal (for example: `https://localhost:xxxx`).
 
-```
-https://localhost:xxxx
-```
+## Default Behavior
 
----
+- Users are created through the registration page
+- Role selection (Teacher or Student) is available during registration
 
-## 🔐 Default Behavior
+## Project Structure
 
-* يتم إنشاء المستخدمين من خلال صفحة التسجيل
-* الأدوار (Teacher / Student) يتم اختيارها أثناء التسجيل
-
----
-
-## 📁 Project Structure
-
-```
-/Models        → الكيانات (Course, Assignment, ...)
-/Controllers   → منطق التطبيق
-/Views         → الواجهات (Razor Pages)
-/Data          → DbContext و إعدادات EF
-/wwwroot       → الملفات الثابتة (CSS, JS, uploads)
+```text
+/Models        -> Domain entities (Course, Assignment, ...)
+/Controllers   -> Application logic and request handling
+/Views         -> Razor views (UI)
+/Data          -> DbContext and Entity Framework configuration
+/wwwroot       -> Static assets (CSS, JS, uploads)
 ```
 
----
+## Technology Stack
 
-## 🛠️ Technologies Used
+- ASP.NET Core MVC (.NET 9)
+- Entity Framework Core
+- SQL Server
+- ASP.NET Core Identity
+- Razor Views
 
-* ASP.NET Core MVC (.NET 9)
-* Entity Framework Core
-* SQL Server
-* Identity Authentication
-* Razor Views
+## Author
 
----
+Developed by Dina Mohamed Abdel-razek
 
-## 👩‍💻 Author
+## License
 
-Developed by: Dina Mohamed Abdel-razek
-
----
-
-## 📄 License
-
-This project is for educational purposes.
+This project is intended for educational purposes.
