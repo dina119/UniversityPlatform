@@ -277,7 +277,7 @@ namespace platform.Migrations
 
                     b.HasIndex("TeacherId");
 
-                    b.ToTable("Assignments");
+                    b.ToTable("Assignments", (string)null);
                 });
 
             modelBuilder.Entity("platform.Models.AssignmentSubmission", b =>
@@ -326,7 +326,7 @@ namespace platform.Migrations
                     b.HasIndex("AssignmentId", "StudentId")
                         .IsUnique();
 
-                    b.ToTable("AssignmentSubmissions");
+                    b.ToTable("AssignmentSubmissions", (string)null);
                 });
 
             modelBuilder.Entity("platform.Models.Course", b =>
@@ -372,7 +372,7 @@ namespace platform.Migrations
 
                     b.HasIndex("TeacherId");
 
-                    b.ToTable("Courses");
+                    b.ToTable("Courses", (string)null);
                 });
 
             modelBuilder.Entity("platform.Models.CourseContent", b =>
@@ -409,7 +409,7 @@ namespace platform.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.ToTable("CourseContents");
+                    b.ToTable("CourseContents", (string)null);
                 });
 
             modelBuilder.Entity("platform.Models.Department", b =>
@@ -426,7 +426,7 @@ namespace platform.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Departments");
+                    b.ToTable("Departments", (string)null);
                 });
 
             modelBuilder.Entity("platform.Models.Enrollment", b =>
@@ -454,7 +454,7 @@ namespace platform.Migrations
                     b.HasIndex("StudentId", "CourseId")
                         .IsUnique();
 
-                    b.ToTable("Enrollments");
+                    b.ToTable("Enrollments", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

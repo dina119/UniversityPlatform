@@ -155,6 +155,7 @@
     .welcome-section {
         text-align: right;
         margin-bottom: 2rem;
+        margin-top:1rem
     }
 
     .welcome-title {
@@ -250,7 +251,7 @@
     /* Create CTA Card */
     .create-course-card {
         background: #1A365D;
-        #335495 border: none;
+        border: none;
     }
 
         .create-course-card:hover {
@@ -270,7 +271,7 @@
         font-size: 1.7rem;
         font-weight: 710;
         color: #101828;
-        margin: 3.7rem 0 2.2rem;
+        margin: 3.7rem 0 3.2rem;
         text-align: right;
     }
 
@@ -289,13 +290,14 @@
         border: 1px solid #BBF7D0;
     }
 
-    /* ─── Course Cards Grid ─── */
+ 
     /* ─── Course Cards Grid ─── */
     .grid {
         display: grid;
         /* هذا السطر يضمن 3 أعمدة متساوية تماماً مهما كان عدد المواد */
         grid-template-columns: repeat(3, 1fr);
         gap: 1.5rem;
+        row-gap:5rem;
         width: 100%;
         margin-bottom: 4rem; /* مسافة أمان في أسفل الصفحة */
         align-items: stretch;
@@ -312,8 +314,8 @@
         box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
         text-decoration: none;
         transition: transform 0.2s ease, box-shadow 0.2s ease;
-        height: 100%; /* لضمان تساوي الارتفاع في الصف الواحد */
-        /* حذفنا الـ margin-bottom اللي كان بيبوظ المسافات */
+        height: 100%; 
+       
     }
 
         .course-card:hover {

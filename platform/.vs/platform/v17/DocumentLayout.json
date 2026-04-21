@@ -3,100 +3,48 @@
   "WorkspaceRootPath": "F:\\university_platform\\platform\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\platform.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:platform.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\models\\assignment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:models\\assignment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\models\\department.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:models\\department.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\models\\enrollment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:models\\enrollment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\models\\coursecontent.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:models\\coursecontent.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\models\\course.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:models\\course.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\teacher\\coursedetails.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\teacher\\coursedetails.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\teacher\\createcourse.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\teacher\\createcourse.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\teacher\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\teacher\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\assignment\\details.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\assignment\\details.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\assignment\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\assignment\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\assignment\\create.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\assignment\\create.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\student\\studentcources.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\student\\studentcources.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\teacher\\coursestudents.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\teacher\\coursestudents.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\controllers\\teachercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:controllers\\teachercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\controllers\\assignmentcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:controllers\\assignmentcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\shared\\_teacherlayout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\shared\\_teacherlayout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\student\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\student\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\submission\\submit.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\submission\\submit.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\controllers\\coursecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:controllers\\coursecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\course\\details.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\course\\details.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\submission\\courseassignments.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\submission\\courseassignments.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\student\\coursedetails.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\student\\coursedetails.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\teacher\\teachercources.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\teacher\\teachercources.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\shared\\_teacherlayout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\shared\\_teacherlayout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\views\\account\\register.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:views\\account\\register.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\viewmodels\\platformviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:viewmodels\\platformviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\platform.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:platform.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|f:\\university_platform\\platform\\controllers\\assignmentcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FEA08C8A-FBE4-420E-8D87-B47338BA1945}|platform.csproj|solutionrelative:controllers\\assignmentcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -106,11 +54,11 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 8,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 10,
               "Title": "AssignmentController.cs",
               "DocumentMoniker": "F:\\university_platform\\platform\\Controllers\\AssignmentController.cs",
               "RelativeDocumentMoniker": "Controllers\\AssignmentController.cs",
@@ -120,19 +68,6 @@
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-04-14T05:40:12.643Z",
               "IsPinned": true
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "platform",
-              "DocumentMoniker": "F:\\university_platform\\platform\\platform.csproj",
-              "RelativeDocumentMoniker": "platform.csproj",
-              "ToolTip": "F:\\university_platform\\platform\\platform.csproj",
-              "RelativeToolTip": "platform.csproj",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAABBAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-04-21T18:19:04.451Z",
-              "EditorCaption": ""
             },
             {
               "$type": "Bookmark",
@@ -148,268 +83,133 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "Assignment.cs",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Models\\Assignment.cs",
-              "RelativeDocumentMoniker": "Models\\Assignment.cs",
-              "ToolTip": "F:\\university_platform\\platform\\Models\\Assignment.cs",
-              "RelativeToolTip": "Models\\Assignment.cs",
-              "ViewState": "AgIAABUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-20T23:31:56.458Z",
+              "DocumentIndex": 2,
+              "Title": "Submit.cshtml",
+              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Submission\\Submit.cshtml",
+              "RelativeDocumentMoniker": "Views\\Submission\\Submit.cshtml",
+              "ToolTip": "F:\\university_platform\\platform\\Views\\Submission\\Submit.cshtml",
+              "RelativeToolTip": "Views\\Submission\\Submit.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAA1AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-04-21T23:01:23.438Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "Department.cs",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Models\\Department.cs",
-              "RelativeDocumentMoniker": "Models\\Department.cs",
-              "ToolTip": "F:\\university_platform\\platform\\Models\\Department.cs",
-              "RelativeToolTip": "Models\\Department.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-20T23:31:45.816Z"
-            },
-            {
-              "$type": "Document",
               "DocumentIndex": 3,
-              "Title": "Enrollment.cs",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Models\\Enrollment.cs",
-              "RelativeDocumentMoniker": "Models\\Enrollment.cs",
-              "ToolTip": "F:\\university_platform\\platform\\Models\\Enrollment.cs",
-              "RelativeToolTip": "Models\\Enrollment.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-20T23:31:31.867Z"
+              "Title": "CourseAssignments.cshtml",
+              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Submission\\CourseAssignments.cshtml",
+              "RelativeDocumentMoniker": "Views\\Submission\\CourseAssignments.cshtml",
+              "ToolTip": "F:\\university_platform\\platform\\Views\\Submission\\CourseAssignments.cshtml",
+              "RelativeToolTip": "Views\\Submission\\CourseAssignments.cshtml",
+              "ViewState": "AgIAAM8AAAAAAAAAAAAAAOAAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-04-21T22:51:08.12Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 4,
-              "Title": "CourseContent.cs",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Models\\CourseContent.cs",
-              "RelativeDocumentMoniker": "Models\\CourseContent.cs",
-              "ToolTip": "F:\\university_platform\\platform\\Models\\CourseContent.cs",
-              "RelativeToolTip": "Models\\CourseContent.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-20T23:31:06.165Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "Details.cshtml",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Assignment\\Details.cshtml",
-              "RelativeDocumentMoniker": "Views\\Assignment\\Details.cshtml",
-              "ToolTip": "F:\\university_platform\\platform\\Views\\Assignment\\Details.cshtml",
-              "RelativeToolTip": "Views\\Assignment\\Details.cshtml",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAAlAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-16T09:54:44.506Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 10,
-              "Title": "Index.cshtml",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Assignment\\Index.cshtml",
-              "RelativeDocumentMoniker": "Views\\Assignment\\Index.cshtml",
-              "ToolTip": "F:\\university_platform\\platform\\Views\\Assignment\\Index.cshtml",
-              "RelativeToolTip": "Views\\Assignment\\Index.cshtml",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAmAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-16T09:44:55.326Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 11,
-              "Title": "Create.cshtml",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Assignment\\Create.cshtml",
-              "RelativeDocumentMoniker": "Views\\Assignment\\Create.cshtml",
-              "ToolTip": "F:\\university_platform\\platform\\Views\\Assignment\\Create.cshtml",
-              "RelativeToolTip": "Views\\Assignment\\Create.cshtml",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAMAAAAeAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-16T09:41:23.406Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 13,
-              "Title": "CourseStudents.cshtml",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Teacher\\CourseStudents.cshtml",
-              "RelativeDocumentMoniker": "Views\\Teacher\\CourseStudents.cshtml",
-              "ToolTip": "F:\\university_platform\\platform\\Views\\Teacher\\CourseStudents.cshtml",
-              "RelativeToolTip": "Views\\Teacher\\CourseStudents.cshtml",
-              "ViewState": "AgIAAKQBAAAAAAAAAAAIwMABAAAIAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-16T09:17:09.254Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 8,
-              "Title": "Index.cshtml",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Teacher\\Index.cshtml",
-              "RelativeDocumentMoniker": "Views\\Teacher\\Index.cshtml",
-              "ToolTip": "F:\\university_platform\\platform\\Views\\Teacher\\Index.cshtml",
-              "RelativeToolTip": "Views\\Teacher\\Index.cshtml",
-              "ViewState": "AgIAAOoAAAAAAAAAAAAAAPsAAAAbAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-15T07:53:02.647Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 17,
-              "Title": "_Layout.cshtml",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Shared\\_Layout.cshtml",
-              "RelativeDocumentMoniker": "Views\\Shared\\_Layout.cshtml",
-              "ToolTip": "F:\\university_platform\\platform\\Views\\Shared\\_Layout.cshtml",
-              "RelativeToolTip": "Views\\Shared\\_Layout.cshtml",
-              "ViewState": "AgIAAHYAAAAAAAAAAABBwH8AAAAJAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-15T07:43:38.746Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 19,
-              "Title": "Index.cshtml",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Home\\Index.cshtml",
-              "RelativeDocumentMoniker": "Views\\Home\\Index.cshtml",
-              "ToolTip": "F:\\university_platform\\platform\\Views\\Home\\Index.cshtml",
-              "RelativeToolTip": "Views\\Home\\Index.cshtml",
-              "ViewState": "AgIAALsAAAAAAAAAAABRwNAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-15T07:35:37.01Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 14,
-              "Title": "TeacherController.cs",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Controllers\\TeacherController.cs",
-              "RelativeDocumentMoniker": "Controllers\\TeacherController.cs",
-              "ToolTip": "F:\\university_platform\\platform\\Controllers\\TeacherController.cs",
-              "RelativeToolTip": "Controllers\\TeacherController.cs",
-              "ViewState": "AgIAAIoAAAAAAAAAAAAAAK0AAAAkAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-14T13:18:13.286Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 21,
-              "Title": "Details.cshtml",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Course\\Details.cshtml",
-              "RelativeDocumentMoniker": "Views\\Course\\Details.cshtml",
-              "ToolTip": "F:\\university_platform\\platform\\Views\\Course\\Details.cshtml",
-              "RelativeToolTip": "Views\\Course\\Details.cshtml",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-14T13:17:28.063Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
-              "Title": "Course.cs",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Models\\Course.cs",
-              "RelativeDocumentMoniker": "Models\\Course.cs",
-              "ToolTip": "F:\\university_platform\\platform\\Models\\Course.cs",
-              "RelativeToolTip": "Models\\Course.cs",
-              "ViewState": "AgIAAAwAAAAAAAAAAAAAABQAAAA6AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-14T13:05:27.642Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 20,
-              "Title": "CourseController.cs",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Controllers\\CourseController.cs",
-              "RelativeDocumentMoniker": "Controllers\\CourseController.cs",
-              "ToolTip": "F:\\university_platform\\platform\\Controllers\\CourseController.cs",
-              "RelativeToolTip": "Controllers\\CourseController.cs",
-              "ViewState": "AgIAAAgAAAAAAAAAAABRwCEAAAA4AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-14T12:56:10.525Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "CreateCourse.cshtml",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Teacher\\CreateCourse.cshtml",
-              "RelativeDocumentMoniker": "Views\\Teacher\\CreateCourse.cshtml",
-              "ToolTip": "F:\\university_platform\\platform\\Views\\Teacher\\CreateCourse.cshtml",
-              "RelativeToolTip": "Views\\Teacher\\CreateCourse.cshtml",
-              "ViewState": "AgIAAAkAAAAAAAAAAAAAABUAAAALAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-14T12:15:29.658Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 18,
-              "Title": "Index.cshtml",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Student\\Index.cshtml",
-              "RelativeDocumentMoniker": "Views\\Student\\Index.cshtml",
-              "ToolTip": "F:\\university_platform\\platform\\Views\\Student\\Index.cshtml",
-              "RelativeToolTip": "Views\\Student\\Index.cshtml",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAcAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-14T06:09:38.041Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 22,
               "Title": "CourseDetails.cshtml",
               "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Student\\CourseDetails.cshtml",
               "RelativeDocumentMoniker": "Views\\Student\\CourseDetails.cshtml",
               "ToolTip": "F:\\university_platform\\platform\\Views\\Student\\CourseDetails.cshtml",
               "RelativeToolTip": "Views\\Student\\CourseDetails.cshtml",
-              "ViewState": "AgIAAP4AAAAAAAAAAAAYwA0BAAAaAAAAAAAAAA==",
+              "ViewState": "AgIAAGcBAAAAAAAAAAAQwH4BAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-14T06:06:25.01Z"
+              "WhenOpened": "2026-04-21T22:35:54.476Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
-              "Title": "StudentCources.cshtml",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Student\\StudentCources.cshtml",
-              "RelativeDocumentMoniker": "Views\\Student\\StudentCources.cshtml",
-              "ToolTip": "F:\\university_platform\\platform\\Views\\Student\\StudentCources.cshtml",
-              "RelativeToolTip": "Views\\Student\\StudentCources.cshtml",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAMAAAAeAAAAAAAAAA==",
+              "DocumentIndex": 1,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Student\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\Student\\Index.cshtml",
+              "ToolTip": "F:\\university_platform\\platform\\Views\\Student\\Index.cshtml",
+              "RelativeToolTip": "Views\\Student\\Index.cshtml",
+              "ViewState": "AgIAACoBAAAAAAAAAAAAADcBAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-14T06:05:50.408Z"
+              "WhenOpened": "2026-04-21T21:31:32.628Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 23,
-              "Title": "TeacherCources.cshtml",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Teacher\\TeacherCources.cshtml",
-              "RelativeDocumentMoniker": "Views\\Teacher\\TeacherCources.cshtml",
-              "ToolTip": "F:\\university_platform\\platform\\Views\\Teacher\\TeacherCources.cshtml",
-              "RelativeToolTip": "Views\\Teacher\\TeacherCources.cshtml",
-              "ViewState": "AgIAAB0AAAAAAAAAAABRwCcAAAAyAAAAAAAAAA==",
+              "DocumentIndex": 0,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Teacher\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\Teacher\\Index.cshtml",
+              "ToolTip": "F:\\university_platform\\platform\\Views\\Teacher\\Index.cshtml",
+              "RelativeToolTip": "Views\\Teacher\\Index.cshtml",
+              "ViewState": "AgIAAIoAAAAAAAAAAAAAAJ0AAAAUAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-14T05:50:46.345Z"
+              "WhenOpened": "2026-04-21T21:29:10.355Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 5,
+              "Title": "_Layout.cshtml",
+              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Shared\\_Layout.cshtml",
+              "RelativeDocumentMoniker": "Views\\Shared\\_Layout.cshtml",
+              "ToolTip": "F:\\university_platform\\platform\\Views\\Shared\\_Layout.cshtml",
+              "RelativeToolTip": "Views\\Shared\\_Layout.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAMUAAAA9AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-04-21T21:25:37.771Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
               "Title": "_TeacherLayout.cshtml",
               "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Shared\\_TeacherLayout.cshtml",
               "RelativeDocumentMoniker": "Views\\Shared\\_TeacherLayout.cshtml",
               "ToolTip": "F:\\university_platform\\platform\\Views\\Shared\\_TeacherLayout.cshtml",
               "RelativeToolTip": "Views\\Shared\\_TeacherLayout.cshtml",
-              "ViewState": "AgIAACgAAAAAAAAAAAAAADEAAAAfAAAAAAAAAA==",
+              "ViewState": "AgIAAMwAAAAAAAAAAAAowOYAAAAHAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-14T05:43:46.447Z"
+              "WhenOpened": "2026-04-21T21:25:30.284Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "CourseDetails.cshtml",
-              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Teacher\\CourseDetails.cshtml",
-              "RelativeDocumentMoniker": "Views\\Teacher\\CourseDetails.cshtml",
-              "ToolTip": "F:\\university_platform\\platform\\Views\\Teacher\\CourseDetails.cshtml",
-              "RelativeToolTip": "Views\\Teacher\\CourseDetails.cshtml",
-              "ViewState": "AgIAAEoBAAAAAAAAAAAAAFgBAAAWAAAAAAAAAA==",
+              "DocumentIndex": 8,
+              "Title": "PlatformViewModel.cs",
+              "DocumentMoniker": "F:\\university_platform\\platform\\ViewModels\\PlatformViewModel.cs",
+              "RelativeDocumentMoniker": "ViewModels\\PlatformViewModel.cs",
+              "ToolTip": "F:\\university_platform\\platform\\ViewModels\\PlatformViewModel.cs",
+              "RelativeToolTip": "ViewModels\\PlatformViewModel.cs",
+              "ViewState": "AgIAAAwAAAAAAAAAAAAAACkAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-21T20:27:54.826Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "Register.cshtml",
+              "DocumentMoniker": "F:\\university_platform\\platform\\Views\\Account\\Register.cshtml",
+              "RelativeDocumentMoniker": "Views\\Account\\Register.cshtml",
+              "ToolTip": "F:\\university_platform\\platform\\Views\\Account\\Register.cshtml",
+              "RelativeToolTip": "Views\\Account\\Register.cshtml",
+              "ViewState": "AgIAAEsAAAAAAAAAAAAAAIgDAAAHAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-04-14T05:42:24.939Z"
+              "WhenOpened": "2026-04-21T19:54:22.119Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "platform.csproj",
+              "DocumentMoniker": "F:\\university_platform\\platform\\platform.csproj",
+              "RelativeDocumentMoniker": "platform.csproj",
+              "ToolTip": "F:\\university_platform\\platform\\platform.csproj",
+              "RelativeToolTip": "platform.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAABBAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-04-21T18:19:04.451Z",
+              "EditorCaption": ""
             }
           ]
         }

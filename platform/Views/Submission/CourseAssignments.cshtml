@@ -4,33 +4,30 @@
 @{
     ViewData["Title"] = "الواجبات";
     Layout = "~/Views/Shared/_Layout.cshtml";
-    int courseId      = ViewBag.CourseId;
+    int courseId = ViewBag.CourseId;
     string courseName = ViewBag.CourseName;
 }
 
 <div class="page-wrap" dir="rtl">
 
     <div class="page-header">
-        <div>
-            <div class="breadcrumb-row">
-                <a asp-controller="Student" asp-action="Dashboard" class="breadcrumb-link">لوحة التحكم</a>
-                <span class="breadcrumb-sep">›</span>
-                <span>@courseName</span>
-                <span class="breadcrumb-sep">›</span>
-                <span>الواجبات</span>
-            </div>
+        <div class="header-titles">
+            <a asp-controller="Student" asp-action="Dashboard" class="back-link">
+                العودة للوحة التحكم
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </a>
             <h1 class="page-title">واجبات المادة</h1>
-            <p class="page-sub">@courseName</p>
+            <p class="page-subtitle">المادة: <span style="font-weight:700; color:#335495;">@courseName</span></p>
         </div>
     </div>
 
     @if (TempData["Success"] != null)
     {
-        <div class="alert-success">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="20 6 9 17 4 12"/>
-            </svg>
-            @TempData["Success"]
+        <div class="alert alert--success">
+            ✅ @TempData["Success"]
         </div>
     }
 
@@ -38,13 +35,13 @@
     {
         <div class="empty-state">
             <div class="empty-icon">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <polyline points="14 2 14 8 20 8"/>
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
                 </svg>
             </div>
-            <p class="empty-title">لا توجد واجبات بعد</p>
-            <p class="empty-sub">ستظهر واجبات الأستاذ هنا عند نشرها</p>
+            <p class="empty-title">لا توجد واجبات لهذه المادة بعد</p>
+            <p class="empty-sub">ستظهر المهام المطلوبة من أستاذ المادة هنا فور نشرها.</p>
         </div>
     }
     else
@@ -54,15 +51,26 @@
             {
                 <div class="assignment-row @(a.IsOverdue && a.MySubmission == null ? "overdue-row" : "")">
 
-                    <!-- Left: Info -->
                     <div class="row-info">
                         <div class="row-top">
                             <span class="type-badge @a.Type.ToString().ToLower()">
                                 @switch (a.Type)
                                 {
-                                    case AssignmentType.File:  { <text>📄 ملف</text>  break; }
-                                    case AssignmentType.Text:  { <text>✏ نص</text>   break; }
-                                    case AssignmentType.Image: { <text>🖼 صورة</text> break; }
+                                    case AssignmentType.File:
+                                        {
+                                            <text>📄 ملف</text>
+                                            break;
+                                        }
+                                    case AssignmentType.Text:
+                                        {
+                                            <text>✏ نص</text>
+                                            break;
+                                        }
+                                    case AssignmentType.Image:
+                                        {
+                                            <text>🖼 صورة</text>
+                                            break;
+                                        }
                                 }
                             </span>
 
@@ -81,32 +89,33 @@
 
                         <div class="row-meta">
                             <span class="meta-item">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <rect x="3" y="4" width="18" height="18" rx="2"/>
-                                    <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
-                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                                    <line x1="16" y1="2" x2="16" y2="6" />
+                                    <line x1="8" y1="2" x2="8" y2="6" />
+                                    <line x1="3" y1="10" x2="21" y2="10" />
                                 </svg>
-                                التسليم: @a.DueDate.ToString("dd/MM/yyyy hh:mm tt")
+                                <span style="font-weight:700; margin-left: 5px;">التسليم:</span> @a.DueDate.ToString("dd/MM/yyyy hh:mm tt")
                             </span>
                             <span class="meta-item">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="8" r="6" />
+                                    <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
                                 </svg>
-                                الدرجة القصوى: @a.MaxGrade
+                                <span style="font-weight:700; margin-left: 5px;">الدرجة القصوى:</span> @a.MaxGrade
                             </span>
                         </div>
                     </div>
 
-                    <!-- Right: Status + Action -->
                     <div class="row-action">
                         @if (a.MySubmission == null)
                         {
                             <div class="status-block no-submission">
                                 <div class="status-icon">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5">
-                                        <circle cx="12" cy="12" r="10"/>
-                                        <line x1="12" y1="8" x2="12" y2="12"/>
-                                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="12" y1="8" x2="12" y2="12" />
+                                        <line x1="12" y1="16" x2="12.01" y2="16" />
                                     </svg>
                                 </div>
                                 <span class="status-text">لم تُسلَّم</span>
@@ -123,9 +132,9 @@
                         {
                             <div class="status-block submitted">
                                 <div class="status-icon">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="1.5">
-                                        <circle cx="12" cy="12" r="10"/>
-                                        <polyline points="12 6 12 12 16 14"/>
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <polyline points="12 6 12 12 16 14" />
                                     </svg>
                                 </div>
                                 <span class="status-text">تم التسليم</span>
@@ -143,8 +152,8 @@
                         {
                             <div class="status-block graded">
                                 <div class="status-icon">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#027A48" stroke-width="2">
-                                        <polyline points="20 6 9 17 4 12"/>
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0CA678" stroke-width="2.5">
+                                        <polyline points="20 6 9 17 4 12" />
                                     </svg>
                                 </div>
                                 <span class="status-text">تم التصحيح</span>
@@ -154,7 +163,7 @@
                                 <span class="grade-out">/ @a.MaxGrade</span>
                             </div>
                             <a asp-controller="Submission" asp-action="Details"
-                               asp-route-submissionId="@a.MySubmission.Id" class="btn-view-sub">
+                               asp-route-submissionId="@a.MySubmission.Id" class="btn-view-sub" style="background:#ECFDF3; color:#0CA678; border:1px solid #A7F3D0;">
                                 عرض النتيجة
                             </a>
                         }
@@ -167,99 +176,360 @@
 </div>
 
 <style>
-    .page-wrap { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
-
-    .page-header { margin-bottom: 28px; }
-    .breadcrumb-row { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #94A3B8; margin-bottom: 6px; }
-    .breadcrumb-link { color: #3B82F6; text-decoration: none; }
-    .breadcrumb-link:hover { text-decoration: underline; }
-    .breadcrumb-sep { color: #CBD5E1; }
-    .page-title { font-size: 22px; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
-    .page-sub   { font-size: 14px; color: #64748B; }
-
-    .alert-success {
-        display: flex; align-items: center; gap: 8px;
-        padding: 10px 14px; background: #ECFDF3; color: #027A48;
-        border: 1px solid #ABEFC6; border-radius: 8px;
-        font-size: 13px; margin-bottom: 20px;
+    /* ─── الأساسيات ─── */
+    body {
+        background: #F8F9FC;
+        font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
     }
 
-    .assignments-list { display: flex; flex-direction: column; gap: 14px; }
+    .page-wrap {
+        width: 96%;
+        max-width: 1000px; /* توسيع الصفحة لتناسب الشاشات الكبيرة */
+        margin: 0 auto ;
+        padding: 3rem 1.5rem;
+    }
+
+    /* ─── الهيدر ─── */
+    .page-header {
+        margin-bottom: 3rem;
+    }
+
+    .header-titles {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .back-link {
+        color: #64748B;
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        flex-direction: row-reverse;
+        gap: 8px;
+        margin-bottom: 1.5rem;
+        transition: color 0.2s;
+    }
+
+        .back-link:hover {
+            color: #335495;
+        }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #1E293B;
+        margin: 0 0 0.5rem;
+    }
+
+    .page-subtitle {
+        font-size: 1rem;
+        color: #64748B;
+        margin: 0;
+    }
+
+    /* ─── التنبيهات ─── */
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .alert--success {
+        background: #ECFDF3;
+        color: #0CA678;
+        border: 1px solid #D1FBE9;
+    }
+
+    /* ─── قائمة الواجبات ─── */
+    .assignments-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem; /* تكبير المسافة بين الكروت */
+    }
 
     .assignment-row {
-        background: #fff; border: 1px solid #E2E8F0;
-        border-radius: 14px; padding: 22px 24px;
-        display: flex; align-items: flex-start;
-        justify-content: space-between; gap: 20px;
-        transition: border-color .15s, box-shadow .15s;
+        background: #fff;
+        border: 1px solid #E2E8F0;
+        border-radius: 16px; /* زوايا أنعم */
+        padding: 2rem 2.5rem; /* مساحات داخلية واسعة */
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20rem;
+        transition: all .2s ease;
+        box-shadow: 0 4px 15px rgba(0,0,0,.02);
     }
-    .assignment-row:hover { border-color: #BFDBFE; box-shadow: 0 4px 16px rgba(37,99,235,.06); }
-    .assignment-row.overdue-row { border-color: #FED7AA; background: #FFFBF5; }
 
-    .row-info { flex: 1; }
+        .assignment-row:hover {
+            border-color: #BFDBFE;
+            box-shadow: 0 8px 25px rgba(51,84,149,.08);
+            transform: translateY(-2px);
+        }
 
-    .row-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .assignment-row.overdue-row {
+            border-color: #FED7AA;
+            background: #FFFAFC;
+        }
+
+    .row-info {
+        flex: 1;
+    }
+
+    .row-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1rem;
+    }
 
     .type-badge {
-        display: inline-flex; align-items: center; gap: 4px;
-        padding: 3px 10px; border-radius: 99px;
-        font-size: 12px; font-weight: 600;
-        background: #EEF2FF; color: #3B5BDB;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 99px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        background: #EEF2FF;
+        color: #335495;
     }
-    .type-badge.text  { background: #F0FDF4; color: #16A34A; }
-    .type-badge.image { background: #FDF4FF; color: #9333EA; }
 
-    .deadline-badge { padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; }
-    .deadline-badge.overdue { background: #FEF2F2; color: #DC2626; }
-    .deadline-badge.warning { background: #FEF3C7; color: #D97706; }
+        .type-badge.text {
+            background: #ECFDF3;
+            color: #0CA678;
+        }
 
-    .row-title { font-size: 16px; font-weight: 700; color: #0F172A; margin-bottom: 6px; }
-    .row-desc  { font-size: 13px; color: #64748B; margin-bottom: 12px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .type-badge.image {
+            background: #FDF4FF;
+            color: #9333EA;
+        }
 
-    .row-meta { display: flex; flex-wrap: wrap; gap: 14px; }
-    .meta-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #94A3B8; }
+    .deadline-badge {
+        padding: 6px 12px;
+        border-radius: 99px;
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
 
-    /* Action side */
-    .row-action { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 130px; }
+        .deadline-badge.overdue {
+            background: #FEF2F2;
+            color: #DC2626;
+            border: 1px solid #FECACA;
+        }
 
-    .status-block { display: flex; align-items: center; gap: 6px; }
-    .status-text { font-size: 13px; font-weight: 600; }
-    .no-submission .status-text { color: #94A3B8; }
-    .submitted .status-text     { color: #D97706; }
-    .graded .status-text        { color: #027A48; }
+        .deadline-badge.warning {
+            background: #FFFBEB;
+            color: #D97706;
+            border: 1px solid #FDE68A;
+        }
 
+    .row-title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: #1E293B;
+        margin-bottom: 0.75rem;
+    }
+
+    .row-desc {
+        font-size: 1rem;
+        color: #64748B;
+        margin-bottom: 1.5rem;
+        line-height: 1.7;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .row-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.95rem;
+        color: #475569;
+    }
+
+    /* ─── الأكشن والحالة ─── */
+    .row-action {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        min-width: 180px;
+        padding-right: 1.5rem;
+        border-right: 1px dashed #E2E8F0;
+    }
+
+    .status-block {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 0.5rem;
+    }
+
+    .status-text {
+        font-size: 1rem;
+        font-weight: 800;
+    }
+
+    .no-submission .status-text {
+        color: #64748B;
+    }
+
+    .submitted .status-text {
+        color: #D97706;
+    }
+
+    .graded .status-text {
+        color: #0CA678;
+    }
+
+    /* الأزرار مكبرة */
     .btn-submit-now {
-        display: inline-block; padding: 9px 18px;
-        background: #335495; color: #fff;
-        border-radius: 8px; font-size: 13px; font-weight: 600;
-        text-decoration: none; text-align: center;
-        transition: background .15s; white-space: nowrap;
+        display: block;
+        width: 100%;
+        padding: 12px 20px;
+        background: #335495;
+        color: #fff;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 700;
+        text-decoration: none;
+        text-align: center;
+        transition: all .2s;
+        box-shadow: 0 4px 10px rgba(51,84,149,.2);
     }
-    .btn-submit-now:hover { background: #1D4ED8; color: #fff; }
+
+        .btn-submit-now:hover {
+            background: #1e3a8a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(51,84,149,.3);
+            color: #fff;
+        }
 
     .btn-view-sub {
-        display: inline-block; padding: 8px 16px;
-        background: #EEF2FF; color: #3B5BDB;
-        border-radius: 8px; font-size: 13px; font-weight: 600;
-        text-decoration: none; text-align: center;
-        transition: background .15s; white-space: nowrap;
+        display: block;
+        width: 100%;
+        padding: 10px 16px;
+        background: #F1F5F9;
+        color: #475569;
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-decoration: none;
+        text-align: center;
+        transition: all .2s;
     }
-    .btn-view-sub:hover { background: #DBEAFE; color: #1D4ED8; }
+
+        .btn-view-sub:hover {
+            background: #EEF2FF;
+            color: #335495;
+            border-color: #C7D2FE;
+        }
 
     .btn-resubmit {
-        font-size: 12px; color: #94A3B8; text-decoration: none;
-        transition: color .15s;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #64748B;
+        text-decoration: underline;
+        transition: color .2s;
     }
-    .btn-resubmit:hover { color: #3B82F6; }
 
-    .grade-display-box { text-align: center; }
-    .grade-score { font-size: 28px; font-weight: 800; color: #027A48; }
-    .grade-out   { font-size: 14px; color: #94A3B8; }
+        .btn-resubmit:hover {
+            color: #335495;
+        }
 
-    .empty-state { text-align: center; padding: 60px 20px; background: #fff; border: 1px dashed #E2E8F0; border-radius: 14px; }
-    .empty-icon { width: 60px; height: 60px; background: #F9FAFB; border: 1px solid #E2E8F0; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
-    .empty-title { font-size: 15px; font-weight: 600; color: #344054; margin-bottom: 6px; }
-    .empty-sub   { font-size: 13px; color: #94A3B8; }
+    /* النتيجة */
+    .grade-display-box {
+        text-align: center;
+        margin-bottom: 0.5rem;
+    }
 
-    @@media (max-width: 640px) { .assignment-row { flex-direction: column; } .row-action { align-items: flex-start; flex-direction: row; flex-wrap: wrap; } }
+    .grade-score {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #0CA678;
+        line-height: 1;
+    }
+
+    .grade-out {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #94A3B8;
+    }
+
+    /* ─── الحالة الفارغة ─── */
+    .empty-state {
+        text-align: center;
+        padding: 5rem 2rem;
+        background: #fff;
+        border: 2px dashed #CBD5E1;
+        border-radius: 20px;
+    }
+
+    .empty-icon {
+        width: 80px;
+        height: 80px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+    }
+
+    .empty-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #1E293B;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-sub {
+        font-size: 1rem;
+        color: #64748B;
+    }
+
+    /* ─── الموبايل ─── */
+    @@media (max-width: 768px) {
+        .assignment-row {
+            flex-direction: column;
+            padding: 1.5rem;
+            gap: 1.5rem;
+        }
+
+        .row-action {
+            width: 100%;
+            border-right: none;
+            padding-right: 0;
+            border-top: 1px dashed #E2E8F0;
+            padding-top: 1.5rem;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-submit-now, .btn-view-sub {
+            width: auto;
+            flex: 1;
+        }
+
+        .status-block {
+            flex-direction: row;
+        }
+    }
 </style>

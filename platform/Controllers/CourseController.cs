@@ -120,6 +120,7 @@ namespace platform.Controllers
             {
                 Title = model.Title,
                 Description = model.Description,
+               
                 TeacherId = teacher.Id,
                 JoinCode = GenerateJoinCode()
             };

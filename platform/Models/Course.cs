@@ -22,7 +22,7 @@ namespace platform.Models
 
         [Display(Name ="عدد الساعات")]
         [Required]
-        public int CreditHours { get; set; }
+        public int? CreditHours { get; set; }
  
         [Display(Name = "كود الانضمام")]
         public string JoinCode { get; set; }

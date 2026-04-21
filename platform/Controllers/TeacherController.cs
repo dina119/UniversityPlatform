@@ -82,6 +82,8 @@ namespace platform.Controllers
             {
                 Title = model.Title,
                 Description = model.Description,
+                  CreditHours=model.CreditHours,
+
                 TeacherId = teacher.Id,
                 JoinCode = GenerateJoinCode()
             };

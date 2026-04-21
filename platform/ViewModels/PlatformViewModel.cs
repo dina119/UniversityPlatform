@@ -31,6 +31,10 @@ namespace platform.ViewModels
  
         [Display(Name = "وصف المادة")]
         public string Description { get; set; }
+    
+           [Display(Name = "عدد ساعات المادة")]
+        public int? CreditHours { get; set; }
+
  
         [Display(Name = "الملفات المرفقة")]
         public List<IFormFile> Files { get; set; }

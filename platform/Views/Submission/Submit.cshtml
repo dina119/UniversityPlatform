@@ -10,6 +10,13 @@
 <div class="form-page-wrap" dir="rtl">
 
     <div class="form-header">
+        <a asp-controller="Student" asp-action="Index" class="back-link">
+            العودة للوحة التحكم
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+        </a>
         <h1 class="page-title">@(isResubmit ? "إعادة تسليم الواجب" : "تسليم الواجب")</h1>
         <p class="page-sub">@Model.AssignmentTitle</p>
     </div>
@@ -73,7 +80,7 @@
             {
                 <div class="field">
                     <label class="field-label">
-                        @(Model.Type == AssignmentType.Image ? "رفع صورة" : "رفع ملف")
+                        @(Model.Type == AssignmentType.Image ? "رفع صورة" : "رفع ملف الحل ")
                         <span class="req">*</span>
                     </label>
                     <div class="file-drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
@@ -147,29 +154,57 @@
 </div>
 
 <style>
-    .form-page-wrap { max-width: 680px; margin: 0 auto; padding: 32px 24px; }
+    .form-page-wrap {
+        width: 96%;
+        max-width: 1000px; /* توسيع الصفحة لتناسب الشاشات الكبيرة */
+        margin: 0 auto;
+        padding: 3rem 1.5rem;
+    
+    }
 
+    .back-link {
+        color: #64748B;
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        flex-direction: row-reverse;
+        gap: 8px;
+        margin-bottom: 1.5rem;
+        transition: color 0.2s;
+    }
     .form-header { margin-bottom: 20px; }
-    .page-title { font-size: 22px; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+    .page-title { 
+        font-size: 2rem;
+        font-weight: 800;
+        color: #1E293B;
+        margin: 0 0 0.5rem;
+    
+    }
     .page-sub   { font-size: 14px; color: #64748B; }
 
     .info-card {
-        background: #F8FAFC; border: 1px solid #E2E8F0;
+        background: #FFF; border: 1px solid #E2E8F0;
         border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;
     }
-    .info-grid { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 12px; }
-    .info-item { display: flex; flex-direction: column; gap: 3px; }
-    .info-label { font-size: 11px; font-weight: 700; color: #94A3B8; text-transform: uppercase; }
-    .info-val   { font-size: 14px; font-weight: 600; color: #0F172A; }
-    .grade-val  { color: #335495; }
+    .info-grid { display: flex; gap: 290px; flex-wrap: wrap; margin-bottom: 12px; }
+    .info-item { display: flex; flex-direction: column; gap: 30px; }
+    .info-label { font-size: 16px; font-weight: 700; color: #94A3B8; text-transform: uppercase; }
+    .info-val   { font-size: 15px; font-weight: 600; color: #0F172A; }
+
+   
+    .grade-val  { color: #335495; 
+    padding-right:50px;
+    }
     .overdue-val{ color: #DC2626; }
-    .assignment-desc { font-size: 14px; color: #475569; line-height: 1.7; border-top: 1px solid #E2E8F0; padding-top: 12px; }
+    .assignment-desc { font-size: 19px; color: #475569; line-height: 1.7; border-top: 1px solid #E2E8F0; padding-top: 12px; }
 
     .resubmit-notice {
         display: flex; align-items: flex-start; gap: 8px;
         padding: 10px 14px; background: #FFFBEB; color: #D97706;
         border: 1px solid #FDE68A; border-radius: 8px;
-        font-size: 13px; margin-bottom: 16px;
+        font-size: 18px; margin-bottom: 16px;
     }
 
     .form-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 28px; }
@@ -181,7 +216,7 @@
     }
 
     .field { margin-bottom: 20px; }
-    .field-label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 7px; }
+    .field-label { display: block; font-size: 15px; font-weight: 600; color: #334155; margin-bottom: 7px; }
     .req { color: #EF4444; margin-right: 2px; }
     .field-hint-inline { font-size: 11px; color: #94A3B8; font-weight: 400; margin-right: 6px; }
 

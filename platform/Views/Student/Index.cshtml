@@ -150,7 +150,7 @@
                         </div>
 
 
-                        <a asp-controller="Submission" asp-action="CourseAssignments" asp-route-courseId="@course.Id"> الواجبات</a>
+                   
                         <!-- Footer -->
                         <div class="course-footer">
                           
@@ -169,7 +169,7 @@
 <style>
     .dash {
         width: 100%;
-        padding: 32px 100px;
+        padding: 0px 50px;
     }
 
     /* ── Welcome ── */
@@ -302,18 +302,28 @@
     /* ── Courses Grid ── */
     .courses-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 104px;
+        /* هذا السطر يضمن 3 أعمدة متساوية تماماً مهما كان عدد المواد */
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        width: 100%;
+        margin-bottom: 4rem; /* مسافة أمان في أسفل الصفحة */
+        align-items: stretch;
     }
 
+
     .course-card {
+
+        display: flex;
+        flex-direction: column;
         background: #fff;
-        border: 1px solid #EAECF0;
-        border-radius: 12px;
+        border-radius: 16px;
         overflow: hidden;
-        transition: border-color .15s, box-shadow .15s;
-        /* ظل متساوي من كل الجهات */
-        box-shadow: 0 0 40px rgba(0, 0, 0, 0.3);
+        border: 1px solid #E2E8F0;
+        box-shadow: 10px 10px 10px -1px rgba(0,0,0,0.08);
+        text-decoration: none;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        height: 100%; 
+ 
     }
 
         .course-card:hover {
@@ -371,7 +381,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding-bottom:30px;
+        padding-bottom:10px;
     }
 
     .time-chip {
@@ -392,7 +402,7 @@
         font-weight: 520;
         text-decoration: none;
         transition: background .15s;
-        margin-top:50px;
+        margin-top:15px;
     }
 
         .btn-view:hover {

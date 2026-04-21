@@ -13,7 +13,7 @@
     <title>@ViewData["Title"] - نظام إدارة المحتوى التعليمي</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -28,8 +28,8 @@
             --blue-400: #60A5FA;
             --blue-500: #3B82F6;
             --blue-600: #335495;
-            --blue-700: #335495;
-            --blue-800: #1E40AF;
+            --blue-700: #254078;
+            --blue-800: #1E3A8A;
             --slate-50: #F8FAFC;
             --slate-100: #F1F5F9;
             --slate-200: #E2E8F0;
@@ -44,83 +44,93 @@
             --success: #16A34A;
             --success-bg: #F0FDF4;
             --success-border: #BBF7D0;
-            --radius-sm: 10px;
-            --radius-md: 14px;
-            --radius-lg: 20px;
-            --radius-xl: 28px;
-            --shadow-card: 0 4px 6px -1px rgba(37,99,235,.07), 0 20px 60px -10px rgba(37,99,235,.14), 0 0 0 1px rgba(255,255,255,.8) inset;
-            --shadow-btn: 0 4px 14px rgba(37,99,235,.38);
-            --transition: .22s cubic-bezier(.4,0,.2,1);
+            --radius-sm: 8px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --shadow-card: 0 8px 30px -5px rgba(37,99,235,.1);
+            --shadow-btn: 0 4px 10px rgba(51, 84, 149, 0.25);
+            --transition: .2s ease-in-out;
         }
 
+        /* ── إعدادات الـ Body لمنع القص ── */
         body {
             font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
-            background: #ffff;
+            background: #F8F9FC;
             min-height: 100vh;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            padding: 32px 24px;
-            position: relative;
-            overflow: hidden;
+            justify-content: center; /* يوسط الكارت */
+            padding: 20px 15px; /* تقليل البادينج عشان الشاشة تكفي */
+            overflow-y: auto;
+            overflow-x: hidden;
         }
 
         .auth-wrap {
             width: 100%;
-            max-width: 520px;
+            max-width: 480px; /* عرض مثالي للشكل العمودي */
+            margin: auto;
             position: relative;
             z-index: 2;
-            animation: cardIn .55s cubic-bezier(.22,1,.36,1) both;
+            animation: cardIn .4s cubic-bezier(.22,1,.36,1) both;
         }
 
         @@keyframes cardIn {
-            from { opacity: 0; transform: translateY(28px); }
-            to   { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .auth-card {
-            background: rgba(255,255,255,.93);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
+            background: var(--white);
             border-radius: var(--radius-xl);
-            border: 1px solid rgba(255,255,255,.95);
-            box-shadow: 0 30px 60px -12px rgba(0,0,0,.25), 0 18px 36px -18px rgba(0,0,0,.3);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: var(--shadow-card);
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
 
         /* ── Header ── */
         .auth-header {
             background: var(--blue-700);
-            padding: 28px 40px 22px;
+            padding: 20px 30px 15px; /* تقليل البادينج */
             text-align: center;
             position: relative;
-            overflow: hidden;
         }
 
-        .auth-header::after {
-            content: '';
-            position: absolute;
-            bottom: -1px;
-            left: 0; right: 0;
-            height: 22px;
-            background: rgba(255,255,255,.93);
-            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-        }
+            .auth-header::after {
+                content: '';
+                position: absolute;
+                bottom: -1px;
+                left: 0;
+                right: 0;
+                height: 16px;
+                background: var(--white);
+                border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            }
 
-        .auth-header h1 {
-            color: var(--white);
-            font-size: 18px;
-            font-weight: 800;
-            margin-bottom: 4px;
-            position: relative;
-            z-index: 1;
-        }
+            .auth-header h1 {
+                color: var(--white);
+                font-size: 20px; /* تصغير العنوان */
+                font-weight: 800;
+                margin-bottom: 4px;
+                position: relative;
+                z-index: 1;
+            }
 
         /* ── Steps ── */
         .steps-bar {
             display: flex;
             align-items: center;
-            padding: 18px 40px 0;
+            padding: 5px 30px 5px; /* تقليل المسافات */
             gap: 0;
         }
 
@@ -128,34 +138,41 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
             flex: 1;
             position: relative;
         }
 
-        .step-item:not(:last-child)::after {
-            content: '';
-            position: absolute;
-            top: 13px;
-            left: -50%;
-            width: 100%;
-            height: 2px;
-            background: var(--slate-200);
-            z-index: 0;
-            transition: background .4s ease;
-        }
+            .step-item:not(:last-child)::after {
+                content: '';
+                position: absolute;
+                top: 14px;
+                left: -50%;
+                width: 100%;
+                height: 2px; /* تصغير سمك الخط */
+                background: var(--slate-200);
+                z-index: 0;
+                transition: background .3s ease;
+            }
 
-        .step-item.done:not(:last-child)::after { background: var(--blue-400); }
+            .step-item.done:not(:last-child)::after {
+                background: var(--blue-400);
+            }
 
         .step-dot {
-            width: 26px; height: 26px;
+            width: 28px;
+            height: 28px; /* تصغير الدوائر */
             border-radius: 50%;
             background: var(--slate-100);
             border: 2px solid var(--slate-200);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 11px; font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
             color: var(--slate-400);
-            position: relative; z-index: 1;
+            position: relative;
+            z-index: 1;
             transition: all var(--transition);
         }
 
@@ -163,7 +180,7 @@
             background: var(--blue-600);
             border-color: var(--blue-600);
             color: var(--white);
-            box-shadow: 0 0 0 4px rgba(37,99,235,.15);
+            box-shadow: 0 0 0 3px rgba(51,84,149,.15);
         }
 
         .step-item.done .step-dot {
@@ -172,80 +189,139 @@
             color: var(--white);
         }
 
-        .step-label { font-size: 11px; color: var(--slate-400); font-weight: 600; white-space: nowrap; }
-        .step-item.active .step-label { color: var(--blue-600); }
-        .step-item.done  .step-label  { color: var(--blue-500); }
+        .step-label {
+            font-size: 12px;
+            color: var(--slate-400);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .step-item.active .step-label {
+            color: var(--blue-600);
+        }
+
+        .step-item.done .step-label {
+            color: var(--blue-500);
+        }
 
         /* ── Body ── */
-        .auth-body { padding: 20px 40px 32px; }
+        .auth-body {
+            padding: 15px 36px 25px; /* ضغط المسافات الداخلية */
+        }
 
-        .step-panel { display: none; }
-        .step-panel.active { display: block; }
+        .step-panel {
+            display: none;
+        }
+
+            .step-panel.active {
+                display: block;
+                animation: fadeIn 0.3s;
+            }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
 
         /* ── Section title ── */
         .section-title {
-            font-size: 13px;
-            font-weight: 700;
+            font-size: 14px; /* تصغير */
+            font-weight: 800;
             color: var(--blue-700);
-            text-transform: uppercase;
-            letter-spacing: .5px;
-            margin-bottom: 14px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid var(--blue-100);
-            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 12px; /* تقليل المسافة */
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--blue-50);
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .section-title span { font-size: 15px; }
+            .section-title span {
+                font-size: 16px;
+            }
 
         /* ── Validation summary ── */
-        .validation-error {
+        .validation-error, .inline-error {
             background: var(--danger-bg);
             border: 1px solid var(--danger-border);
             border-radius: var(--radius-sm);
             padding: 10px 14px;
             color: var(--danger);
             font-size: 13px;
-            margin-bottom: 16px;
-            display: flex; align-items: flex-start; gap: 8px;
+            font-weight: 700;
+            margin-bottom: 12px; /* تقليل */
+            display: none;
+            align-items: center;
+            gap: 8px;
         }
 
-        .validation-error::before { content: '⚠'; flex-shrink: 0; margin-top: 1px; }
+        .validation-error {
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .inline-error.show {
+            display: flex;
+        }
 
         /* ── Field ── */
-        .field { margin-bottom: 16px; }
+        .field {
+            margin-bottom: 14px; /* تقليل المسافة بين الحقول بقوة */
+        }
 
         .field-label {
             display: block;
-            font-size: 13px; font-weight: 600;
+            font-size: 13px;
+            font-weight: 700;
             color: var(--slate-700);
-            margin-bottom: 7px;
+            margin-bottom: 6px;
         }
 
-        .field-label .req { color: var(--danger); margin-right: 2px; }
+            .field-label .req {
+                color: var(--danger);
+                margin-right: 4px;
+            }
 
-        .input-wrap { position: relative; display: flex; align-items: center; }
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
 
         .input-icon {
-            position: absolute; right: 14px;
-            font-size: 15px; color: var(--slate-400);
-            pointer-events: none; line-height: 1;
+            position: absolute;
+            right: 12px;
+            font-size: 16px;
+            color: var(--slate-400);
+            pointer-events: none;
+            line-height: 1;
             transition: color var(--transition);
         }
 
-        .input-wrap:focus-within .input-icon { color: var(--blue-500); }
+        .input-wrap:focus-within .input-icon {
+            color: var(--blue-600);
+        }
 
-        /* status icon on left */
         .input-status {
-            position: absolute; left: 14px;
+            position: absolute;
+            left: 12px;
             font-size: 14px;
             pointer-events: none;
             opacity: 0;
             transition: opacity .2s;
         }
 
-        .field-input {
+        /* ── تصغير الحقول ── */
+        .field-input, .field-select {
             width: 100%;
-            padding: 12px 44px 12px 40px; /* left padding for status icon */
+            padding: 10px 36px 10px 30px; /* تقليل الارتفاع والبادينج */
             background: var(--slate-50);
             border: 1.5px solid var(--slate-200);
             border-radius: var(--radius-md);
@@ -254,185 +330,227 @@
             color: var(--slate-900);
             direction: rtl;
             outline: none;
-            transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+            transition: all var(--transition);
         }
 
-        .field-input[type="email"],
-        .field-input[type="password"] {
-            direction: ltr;
-            text-align: right;
-        }
+            .field-input[type="email"],
+            .field-input[type="password"] {
+                direction: ltr;
+                text-align: right;
+            }
 
-        .field-input::placeholder { color: var(--slate-400); font-family: 'Cairo', sans-serif; }
+            .field-input::placeholder {
+                color: var(--slate-400);
+                font-size: 13px;
+            }
 
-        .field-input:focus {
-            border-color: var(--blue-500);
-            background: var(--white);
-            box-shadow: 0 0 0 4px rgba(59,130,246,.1);
-        }
+            .field-input:focus, .field-select:focus {
+                border-color: var(--blue-600);
+                background: var(--white);
+                box-shadow: 0 0 0 3px rgba(51,84,149,.1);
+            }
 
-        /* ── Validation states ── */
-        .field-input.is-invalid {
-            border-color: var(--danger) !important;
-            background-color: #FFF5F5 !important;
-            box-shadow: 0 0 0 4px rgba(239,68,68,.1) !important;
-        }
+            .field-input.is-invalid, .field-select.is-invalid {
+                border-color: var(--danger) !important;
+                background-color: #FFF5F5 !important;
+            }
 
-        .field-input.is-valid {
-            border-color: #22c55e !important;
-            background-color: var(--success-bg) !important;
-            box-shadow: 0 0 0 4px rgba(34,197,94,.08) !important;
-        }
+            .field-input.is-valid {
+                border-color: var(--success) !important;
+                background-color: var(--success-bg) !important;
+            }
 
         .field-select {
-            width: 100%;
-            padding: 12px 44px 12px 36px;
-            background: var(--slate-50);
-            border: 1.5px solid var(--slate-200);
-            border-radius: var(--radius-md);
-            font-size: 14px;
-            font-family: 'Cairo', sans-serif;
-            color: var(--slate-900);
-            direction: rtl;
-            outline: none;
             cursor: pointer;
-            transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
             appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394A3B8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
             background-repeat: no-repeat;
-            background-position: left 14px center;
-        }
-
-        .field-select:focus {
-            border-color: var(--blue-500);
-            background-color: var(--white);
-            box-shadow: 0 0 0 4px rgba(59,130,246,.1);
-        }
-
-        .field-select.is-invalid {
-            border-color: var(--danger) !important;
-            background-color: #FFF5F5 !important;
-            box-shadow: 0 0 0 4px rgba(239,68,68,.1) !important;
+            background-position: left 12px center;
         }
 
         /* ── Error / hint text ── */
         .field-error {
             display: block;
-            font-size: 12px;
+            font-size: 11px;
+            font-weight: 600;
             color: var(--danger);
-            margin-top: 5px;
-            padding-right: 4px;
-            min-height: 18px;
+            margin-top: 4px;
+            min-height: 14px;
         }
 
         .field-hint {
             display: block;
-            font-size: 12px;
-            margin-top: 5px;
-            padding-right: 4px;
-            min-height: 18px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 4px;
+            min-height: 14px;
             transition: color .2s;
         }
 
-        .field-hint.hint-error   { color: var(--danger); }
-        .field-hint.hint-success { color: var(--success); }
-        .field-hint.hint-neutral { color: var(--slate-400); }
+            .field-hint.hint-error {
+                color: var(--danger);
+            }
+
+            .field-hint.hint-success {
+                color: var(--success);
+            }
+
+            .field-hint.hint-neutral {
+                color: var(--slate-400);
+            }
 
         /* ── Password ── */
         .pass-toggle {
-            position: absolute; left: 12px;
-            background: none; border: none;
-            cursor: pointer; color: var(--slate-400);
-            padding: 4px 6px; border-radius: 8px;
+            position: absolute;
+            left: 8px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--slate-400);
+            padding: 4px;
+            border-radius: 6px;
             font-size: 14px;
-            transition: color var(--transition), background var(--transition);
-            line-height: 1;
+            transition: all var(--transition);
         }
 
-        .pass-toggle:hover { color: var(--blue-500); background: var(--blue-50); }
+            .pass-toggle:hover {
+                color: var(--blue-600);
+                background: var(--blue-50);
+            }
 
         .strength-bar {
-            height: 3px; border-radius: 4px;
+            height: 3px;
+            border-radius: 3px;
             background: var(--slate-200);
-            margin-top: 7px; overflow: hidden;
+            margin-top: 8px;
+            overflow: hidden;
         }
 
         .strength-fill {
-            height: 100%; border-radius: 4px;
+            height: 100%;
+            border-radius: 3px;
             width: 0%;
-            transition: width .4s ease, background .4s ease;
+            transition: width .3s ease, background .3s ease;
         }
 
-        .strength-text { font-size: 11px; color: var(--slate-400); margin-top: 4px; min-height: 15px; }
+        .strength-text {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--slate-400);
+            margin-top: 4px;
+            min-height: 14px;
+        }
 
         /* ── Buttons ── */
-        .btn-row { display: flex; gap: 12px; margin-top: 8px; }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
 
         .btn-next {
             flex: 1;
-            padding: 14px;
-            background: var(--blue-700);
+            padding: 12px; /* تصغير الزر */
+            background: var(--blue-600);
             color: var(--white);
             border: none;
             border-radius: var(--radius-md);
-            font-size: 15px; font-weight: 700;
+            font-size: 15px;
+            font-weight: 800;
             font-family: 'Cairo', sans-serif;
             cursor: pointer;
             box-shadow: var(--shadow-btn);
-            transition: transform var(--transition), box-shadow var(--transition);
-            position: relative; overflow: hidden;
+            transition: all var(--transition);
         }
 
-        .btn-next::before {
-            content: '';
-            position: absolute; inset: 0;
-            background: linear-gradient(135deg, rgba(255,255,255,.15) 0%, transparent 60%);
-        }
-
-        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37,99,235,.45); }
-        .btn-next:active { transform: translateY(0); }
+            .btn-next:hover {
+                background: var(--blue-800);
+                transform: translateY(-1px);
+                box-shadow: 0 6px 15px rgba(51,84,149,.3);
+            }
 
         .btn-back {
-            padding: 14px 20px;
+            padding: 12px 20px;
             background: var(--white);
             color: var(--blue-600);
-            border: 1.5px solid var(--blue-200);
+            border: 1.5px solid var(--slate-200);
             border-radius: var(--radius-md);
-            font-size: 15px; font-weight: 700;
+            font-size: 14px;
+            font-weight: 700;
             font-family: 'Cairo', sans-serif;
             cursor: pointer;
-            transition: background var(--transition), border-color var(--transition), transform var(--transition);
+            transition: all var(--transition);
         }
 
-        .btn-back:hover { background: var(--blue-50); border-color: var(--blue-400); transform: translateY(-1px); }
+            .btn-back:hover {
+                background: var(--slate-50);
+                border-color: var(--blue-400);
+            }
 
         /* ── Divider / Footer ── */
-        .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 16px; }
-        .divider-line { flex: 1; height: 1px; background: var(--slate-200); }
-        .divider-text { font-size: 12px; color: var(--slate-400); white-space: nowrap; }
-
-        .auth-footer { text-align: center; font-size: 13px; color: var(--slate-600); }
-
-        .auth-footer a {
-            color: var(--blue-600); font-weight: 700;
-            text-decoration: none;
-            border-bottom: 1px solid transparent;
-            transition: color var(--transition), border-color var(--transition);
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 16px 0;
         }
 
-        .auth-footer a:hover { color: var(--blue-800); border-color: var(--blue-800); }
-
-        .inline-error {
-            background: var(--danger-bg);
-            border: 1px solid var(--danger-border);
-            border-radius: var(--radius-sm);
-            padding: 10px 14px;
-            color: var(--danger);
-            font-size: 13px; margin-bottom: 14px;
-            display: none; align-items: center; gap: 8px;
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: var(--slate-200);
         }
 
-        .inline-error.show { display: flex; }
+        .divider-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--slate-400);
+        }
+
+        .auth-footer {
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--slate-600);
+            margin-bottom: 0;
+        }
+
+            .auth-footer a {
+                color: var(--blue-600);
+                font-weight: 800;
+                text-decoration: none;
+                padding-right: 4px;
+                transition: color var(--transition);
+            }
+
+                .auth-footer a:hover {
+                    color: var(--blue-800);
+                    text-decoration: underline;
+                }
+
+        /* Mobile tweaks */
+        @@media (max-width: 480px) {
+            .auth-body {
+                padding: 15px 20px 20px;
+            }
+
+            .auth-header {
+                padding: 20px 20px 15px;
+            }
+
+            .steps-bar {
+                padding: 5px 15px;
+            }
+
+            .btn-row {
+                flex-direction: column-reverse;
+                gap: 8px;
+            }
+
+            .btn-back {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 <body>
@@ -440,12 +558,10 @@
     <div class="auth-wrap">
         <div class="auth-card">
 
-            <!-- Header -->
             <div class="auth-header">
                 <h1>أنشئ حسابك الجديد الآن</h1>
             </div>
 
-            <!-- Steps bar -->
             <div class="steps-bar">
                 <div class="step-item active" id="si1">
                     <div class="step-dot">1</div>
@@ -457,19 +573,16 @@
                 </div>
             </div>
 
-            <!-- Body -->
             <div class="auth-body">
 
                 <form asp-action="Register" method="post" id="regForm" novalidate>
 
                     <div asp-validation-summary="ModelOnly" class="validation-error" role="alert"></div>
 
-                    <!-- ══ STEP 1 ══ -->
                     <div class="step-panel active" id="step1">
 
                         <div class="section-title"><span>👤</span> المعلومات الشخصية</div>
 
-                        <!-- Full Name -->
                         <div class="field">
                             <label asp-for="FullName" class="field-label">
                                 الاسم الكامل <span class="req">*</span>
@@ -478,17 +591,15 @@
                                 <span class="input-icon">✏</span>
                                 <input asp-for="FullName" id="FullName"
                                        class="field-input"
-                                       placeholder="أدخل اسمك الكامل (أحرف فقط)"
+                                       placeholder="أدخل اسمك الكامل"
                                        autocomplete="name"
                                        onblur="validateFullName(this)" />
                                 <span class="input-status" id="FullName_status"></span>
                             </div>
-                            <!-- hint shown live — server span hidden below -->
                             <span class="field-hint hint-neutral" id="FullName_hint"></span>
                             <span asp-validation-for="FullName" class="field-error" style="display:none;"></span>
                         </div>
 
-                        <!-- Phone -->
                         <div class="field">
                             <label asp-for="PhoneNumber" class="field-label">
                                 رقم الهاتف <span class="req">*</span>
@@ -506,9 +617,8 @@
                             <span asp-validation-for="PhoneNumber" class="field-error" style="display:none;"></span>
                         </div>
 
-                        <div class="section-title" style="margin-top:6px;"><span>🎓</span> المعلومات الأكاديمية</div>
+                        <div class="section-title" style="margin-top:5px;"><span>🎓</span> المعلومات الأكاديمية</div>
 
-                        <!-- Role -->
                         <div class="field">
                             <label asp-for="Role" class="field-label">
                                 الدور الوظيفي <span class="req">*</span>
@@ -523,7 +633,6 @@
                             <span asp-validation-for="Role" class="field-error"></span>
                         </div>
 
-                        <!-- Department -->
                         <div class="field">
                             <label asp-for="DepartmentId" class="field-label">القسم</label>
                             <div class="input-wrap">
@@ -543,12 +652,10 @@
                         </div>
                     </div>
 
-                    <!-- ══ STEP 2 ══ -->
                     <div class="step-panel" id="step2">
 
                         <div class="section-title"><span>✉</span> بيانات الدخول</div>
 
-                        <!-- Email -->
                         <div class="field">
                             <label asp-for="Email" class="field-label">
                                 البريد الإلكتروني <span class="req">*</span>
@@ -566,9 +673,8 @@
                             <span asp-validation-for="Email" class="field-error" style="display:none;"></span>
                         </div>
 
-                        <div class="section-title" style="margin-top:6px;"><span>🔐</span> كلمة المرور</div>
+                        <div class="section-title" style="margin-top:5px;"><span>🔐</span> كلمة المرور</div>
 
-                        <!-- Password -->
                         <div class="field">
                             <label asp-for="Password" class="field-label">
                                 كلمة المرور <span class="req">*</span>
@@ -580,14 +686,15 @@
                                        autocomplete="new-password"
                                        oninput="checkStrength(this.value)" />
                                 <button type="button" class="pass-toggle"
-                                        onclick="togglePass('passField','toggleBtn1')" id="toggleBtn1">👁</button>
+                                        onclick="togglePass('passField','toggleBtn1')" id="toggleBtn1">
+                                    👁
+                                </button>
                             </div>
                             <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
                             <div class="strength-text" id="strengthText"></div>
                             <span asp-validation-for="Password" class="field-error"></span>
                         </div>
 
-                        <!-- Confirm Password -->
                         <div class="field">
                             <label asp-for="ConfirmPassword" class="field-label">
                                 تأكيد كلمة المرور <span class="req">*</span>
@@ -599,7 +706,9 @@
                                        autocomplete="new-password"
                                        oninput="checkMatch()" />
                                 <button type="button" class="pass-toggle"
-                                        onclick="togglePass('confirmField','toggleBtn2')" id="toggleBtn2">👁</button>
+                                        onclick="togglePass('confirmField','toggleBtn2')" id="toggleBtn2">
+                                    👁
+                                </button>
                             </div>
                             <div class="strength-text" id="matchText"></div>
                             <span asp-validation-for="ConfirmPassword" class="field-error"></span>
@@ -607,7 +716,7 @@
 
                         <div class="btn-row">
                             <button type="button" class="btn-back" onclick="goStep1()">→ رجوع</button>
-                            <button type="submit" class="btn-next">إنشاء الحساب</button>
+                            <button type="submit" class="btn-next">إنشاء الحساب ✓</button>
                         </div>
                     </div>
 
@@ -619,7 +728,7 @@
                     <div class="divider-line"></div>
                 </div>
                 <p class="auth-footer">
-                    <a asp-action="Login" asp-controller="Account">تسجيل الدخول</a>
+                    <a asp-action="Login" asp-controller="Account">قم بتسجيل الدخول من هنا</a>
                 </p>
 
             </div>
@@ -631,17 +740,14 @@
     <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
 
     <script>
-        /* ── helper: يظهر error أو يمسح كل حاجة لو الحقل صح ── */
         function setFieldError(input, hintId, message) {
             var $input = $(input);
             var $hint  = $('#' + hintId);
 
             if (message) {
-                // في حالة error
                 $input.addClass('is-invalid');
                 $hint.text(message).addClass('hint-error');
             } else {
-                // في حالة صح — امسح كل حاجة
                 $input.removeClass('is-invalid');
                 $hint.text('').removeClass('hint-error');
             }
@@ -657,22 +763,17 @@
                 return false;
             }
             if (!nameRegex.test(value)) {
-                setFieldError(input, 'FullName_hint', 'الاسم يجب أن يحتوي على أحرف فقط بدون أرقام أو رموز');
+                setFieldError(input, 'FullName_hint', 'أحرف فقط بدون أرقام');
                 return false;
             }
-            if (value.length < 3) {
-                setFieldError(input, 'FullName_hint', 'الاسم يجب أن يكون 3 أحرف على الأقل');
-                return false;
-            }
-            if (value.split(/\s+/).filter(Boolean).length < 2) {
-                setFieldError(input, 'FullName_hint', 'يرجى إدخال الاسم الأول والأخير على الأقل');
+            if (value.length < 3 || value.split(/\s+/).filter(Boolean).length < 2) {
+                setFieldError(input, 'FullName_hint', 'أدخل الاسم الأول والأخير');
                 return false;
             }
 
-            setFieldError(input, 'FullName_hint', null); // امسح الخطأ
+            setFieldError(input, 'FullName_hint', null);
             return true;
         }
-
 
         /* ── Phone ── */
         function validatePhone(input) {
@@ -684,23 +785,37 @@
                 return false;
             }
             if (!phoneRegex.test(value)) {
-                setFieldError(input, 'PhoneNumber_hint', 'رقم الهاتف يجب أن يحتوي على أرقام فقط (7-15 رقم)');
+                setFieldError(input, 'PhoneNumber_hint', 'أرقام فقط (7-15 رقم)');
                 return false;
             }
 
-            setFieldError(input, 'PhoneNumber_hint', null); // امسح الخطأ
+            setFieldError(input, 'PhoneNumber_hint', null);
             return true;
         }
 
-        /* ═══════════════════════════════════════════════════
-           STEP NAVIGATION
-        ═══════════════════════════════════════════════════ */
+        /* ── Email ── */
+        function validateEmail(input) {
+            var value = input.value.trim();
+            var emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+
+            if (value === '') {
+                setFieldError(input, 'Email_hint', 'البريد الإلكتروني مطلوب');
+                return false;
+            }
+            if (!emailRegex.test(value)) {
+                setFieldError(input, 'Email_hint', 'يرجى إدخال بريد إلكتروني صحيح');
+                return false;
+            }
+
+            setFieldError(input, 'Email_hint', null);
+            return true;
+        }
+
         function goStep2() {
-            // تحقق لحظي من جميع حقول Step 1
             var nameOk  = validateFullName(document.getElementById('FullName'));
             var phoneOk = validatePhone(document.getElementById('PhoneNumber'));
             var roleOk  = document.getElementById('Role').value !== '';
-            
+
             if (!roleOk) {
                 document.getElementById('Role').classList.add('is-invalid');
             } else {
@@ -725,9 +840,6 @@
             $('#si1').addClass('active').removeClass('done');
         }
 
-        /* ═══════════════════════════════════════════════════
-           PASSWORD UTILS
-        ═══════════════════════════════════════════════════ */
         function togglePass(fieldId, btnId) {
             var f = document.getElementById(fieldId);
             var b = document.getElementById(btnId);
@@ -754,7 +866,7 @@
 
             fill.style.width  = (score * 20) + '%';
             fill.style.background = colors[score];
-            text.textContent  = score ? 'قوة كلمة المرور: ' + labels[score] : '';
+            text.textContent  = score ? 'قوة المرور: ' + labels[score] : '';
             text.style.color  = colors[score] || '#94A3B8';
         }
 
@@ -765,19 +877,15 @@
             if (!confirm) { text.textContent = ''; return; }
 
             if (pass === confirm) {
-                text.textContent = '✓ كلمتا المرور متطابقتان';
+                text.textContent = '✓ متطابقتان';
                 text.style.color = '#16A34A';
             } else {
-                text.textContent = '✗ كلمتا المرور غير متطابقتان';
+                text.textContent = '✗ غير متطابقتين';
                 text.style.color = '#EF4444';
             }
         }
 
-        /* ═══════════════════════════════════════════════════
-           INIT: تحقق عند blur أيضاً (UX أفضل)
-        ═══════════════════════════════════════════════════ */
         document.addEventListener('DOMContentLoaded', function () {
-            // إعادة التحقق أثناء الكتابة فقط بعد ما الحقل اتلمس أول مرة
             ['FullName', 'PhoneNumber', 'Email'].forEach(function (id) {
                 var el = document.getElementById(id);
                 if (!el) return;
