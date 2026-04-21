@@ -1,0 +1,270 @@
+﻿@model IEnumerable<platform.Models.Course>
+@{
+    ViewData["Title"] = "لوحة تحكم الأستاذ";
+    Layout = "~/Views/Shared/_TeacherLayout.cshtml";
+    var colors = new[] { "#2563EB", "#9333EA", "#16A34A", "#DC2626", "#D97706", "#0891B2" };
+    int ci = 0;
+}
+
+
+<!-- My Courses -->
+<h3 class="section-title">موادي الدراسية</h3>
+
+@if (!Model.Any())
+{
+    <div class="empty">
+        <p>لم تُنشئ أي مادة بعد.</p>
+        <a asp-action="CreateCourse" class="btn-cta">+ إنشاء أول مادة</a>
+    </div>
+}
+else
+{
+    <div class="grid">
+        @foreach (var course in Model)
+        {
+            var color = colors[ci % colors.Length]; ci++;
+            var pending = course.Enrollments.Count; // placeholder for pending reviews
+            <div class="course-card">
+                <div class="course-card__banner" style="background:@color;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none"
+                         viewBox="0 0 24 24" stroke="white" stroke-width="1.4">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13
+                                     C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13
+                                     C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13
+                                     C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div class="course-card__body">
+                    <h4 class="course-card__title">@course.Title</h4>
+                    <div class="course-card__row">
+                        <span>الطلاب</span>
+                        <span>@course.Enrollments.Count</span>
+                    </div>
+                    <div class="course-card__row">
+                        <span>الملفات</span>
+                        <span class="badge-pill" style="background:@color20(color);">@course.Contents.Count</span>
+                    </div>
+                  
+                 
+                 
+                    <div class="course-card__row">
+                        <span>كود الانضمام</span>
+                        <code class="join-code">@course.JoinCode</code>
+                    </div>
+                    <a asp-action="CourseDetails" asp-route-id="@course.Id"
+                       class="course-card__btn">إدارة المادة</a>
+                </div>
+            </div>
+        }
+    </div>
+}
+</div>
+
+@functions {
+    // Lighten color for badge background (simple approach)
+    string badge20(string hex) => hex + "22";
+    string color20(string hex) => hex + "22";
+}
+
+<style>
+    body {
+        background: #F1F5F9;
+        font-family: 'Segoe UI',Tahoma,Arial,sans-serif;
+    }
+
+    .dash {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+    }
+
+    /* Welcome */
+    .welcome {
+        margin-bottom: 1.75rem;
+    }
+
+    .welcome__title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #0F172A;
+        margin: 0 0 .25rem;
+    }
+
+    .welcome__sub {
+        color: #64748B;
+        margin: 0;
+    }
+
+    /* Stats */
+    .stats {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .stat-card {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        background: #fff;
+        border-radius: 14px;
+        padding: 1.1rem 1.4rem;
+        box-shadow: 0 1px 5px rgba(0,0,0,.08);
+        flex: 1;
+        min-width: 200px;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .stat-card--cta {
+        background: linear-gradient(135deg,#2563EB,#7C3AED);
+        box-shadow: 0 4px 14px rgba(37,99,235,.35);
+        cursor: pointer;
+    }
+
+    .stat-card__icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .stat-card__n {
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: #0F172A;
+    }
+
+    .stat-card__l {
+        font-size: .85rem;
+        color: #64748B;
+    }
+
+    /* Alert */
+    .alert {
+        padding: .9rem 1.2rem;
+        border-radius: 10px;
+        margin-bottom: 1.25rem;
+        font-size: .95rem;
+    }
+
+    .alert--success {
+        background: #DCFCE7;
+        color: #15803D;
+    }
+
+    /* Section */
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #0F172A;
+        margin: 0 0 1rem;
+    }
+
+    /* Grid */
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill,minmax(290px,1fr));
+        gap: 1.25rem;
+    }
+
+    /* Course Card */
+    .course-card {
+        background: #fff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+
+    .course-card__banner {
+        height: 140px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .course-card__body {
+        padding: 1.2rem;
+    }
+
+    .course-card__title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0F172A;
+        margin: 0 0 .9rem;
+    }
+
+    .course-card__row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: .45rem 0;
+        border-bottom: 1px solid #F1F5F9;
+        font-size: .9rem;
+        color: #475569;
+    }
+
+        .course-card__row:last-of-type {
+            border: none;
+        }
+
+    .badge-pill {
+        padding: .15rem .65rem;
+        border-radius: 99px;
+        font-size: .8rem;
+        font-weight: 700;
+        color: #fff;
+        background: #2563EB;
+    }
+
+    .join-code {
+        background: #F1F5F9;
+        padding: .15rem .55rem;
+        border-radius: 6px;
+        font-family: monospace;
+        font-size: .85rem;
+        color: #2563EB;
+        letter-spacing: 1px;
+    }
+
+    .course-card__btn {
+        display: block;
+        text-align: center;
+        margin-top: 1rem;
+        background: #EFF6FF;
+        color: #2563EB;
+        padding: .55rem;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: .9rem;
+        transition: background .2s;
+    }
+
+        .course-card__btn:hover {
+            background: #DBEAFE;
+        }
+
+    /* Empty */
+    .empty {
+        text-align: center;
+        color: #94A3B8;
+        padding: 4rem;
+    }
+
+    .btn-cta {
+        display: inline-block;
+        background: #2563EB;
+        color: #fff;
+        padding: .6rem 1.5rem;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: .75rem;
+    }
+</style>

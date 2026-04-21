@@ -1,0 +1,92 @@
+@model platform.ViewModels.PlatformViewModel.JoinCourseViewModel
+@{
+    ViewData["Title"] = "الانضمام إلى مادة";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="join-wrapper" dir="rtl">
+    <div class="join-card">
+
+        <!-- Icon -->
+        <div class="join-card__icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none"
+                 viewBox="0 0 24 24" stroke="white" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+        </div>
+
+        <h1 class="join-card__title">الانضمام إلى مادة</h1>
+        <p class="join-card__sub">
+            أدخل الكود الذي أرسله إليك أستاذك للانضمام إلى المادة.
+        </p>
+
+        <form asp-action="Join" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label asp-for="JoinCode" class="form-label">كود الانضمام</label>
+                <input asp-for="JoinCode"
+                       class="form-input"
+                       placeholder="مثال: AB12CD34"
+                       autocomplete="off"
+                       dir="ltr" />
+                <span asp-validation-for="JoinCode" class="validation-error"></span>
+            </div>
+
+            <button type="submit" class="btn-submit">انضم الآن</button>
+        </form>
+
+        <a asp-controller="Student" asp-action="Index" class="cancel-link">إلغاء</a>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+<style>
+    body { background: #F1F5F9; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+
+    .join-wrapper {
+        min-height: 80vh; display: flex;
+        align-items: center; justify-content: center; padding: 2rem;
+    }
+
+    .join-card {
+        background: #fff; border-radius: 20px; padding: 2.5rem 2rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,.1);
+        max-width: 440px; width: 100%; text-align: center;
+    }
+
+    .join-card__icon {
+        width: 70px; height: 70px; border-radius: 50%;
+        background: linear-gradient(135deg, #2563EB, #7C3AED);
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 1.25rem;
+    }
+
+    .join-card__title { font-size: 1.5rem; font-weight: 700; color: #0F172A; margin: 0 0 .5rem; }
+    .join-card__sub { color: #64748B; font-size: .95rem; margin: 0 0 2rem; line-height: 1.6; }
+
+    .form-group { text-align: right; margin-bottom: 1.25rem; }
+    .form-label { display: block; font-weight: 600; color: #334155; margin-bottom: .5rem; font-size: .95rem; }
+    .form-input {
+        width: 100%; padding: .75rem 1rem; border: 1.5px solid #CBD5E1;
+        border-radius: 10px; font-size: 1.05rem; letter-spacing: 2px;
+        text-align: center; outline: none; transition: border-color .2s;
+        box-sizing: border-box;
+    }
+    .form-input:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+    .validation-error { color: #DC2626; font-size: .85rem; display: block; margin-top: .35rem; }
+
+    .btn-submit {
+        width: 100%; background: #2563EB; color: #fff;
+        border: none; border-radius: 10px; padding: .85rem;
+        font-size: 1rem; font-weight: 700; cursor: pointer;
+        transition: background .2s; margin-bottom: 1rem;
+    }
+    .btn-submit:hover { background: #1D4ED8; }
+
+    .cancel-link { color: #94A3B8; text-decoration: none; font-size: .9rem; }
+    .cancel-link:hover { color: #64748B; }
+</style>

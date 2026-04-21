@@ -1,0 +1,105 @@
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using platform.Models;
+
+namespace LMS.Data
+{
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+    {
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+            : base(options)
+        {
+        }
+         public DbSet<Course> Courses { get; set; }
+        public DbSet<Department> Departments { get; set; }
+        public DbSet<Enrollment> Enrollments { get; set; }
+        public DbSet<CourseContent> CourseContents { get; set; }
+        public DbSet<Assignment>           Assignments           { get; set; }
+        public DbSet<AssignmentSubmission> AssignmentSubmissions { get; set; }
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+            // Course → Teacher (one-to-many)
+            builder.Entity<Course>()
+                .HasOne(c => c.Teacher)
+                .WithMany(u => u.TaughtCourses)
+                .HasForeignKey(c => c.TeacherId)
+                .OnDelete(DeleteBehavior.Restrict);
+ 
+            // Enrollment → Student (one-to-many)
+            builder.Entity<Enrollment>()
+                .HasOne(e => e.Student)
+                .WithMany(u => u.Enrollments)
+                .HasForeignKey(e => e.StudentId)
+                .OnDelete(DeleteBehavior.Cascade);
+ 
+            // Enrollment → Course (one-to-many)
+            builder.Entity<Enrollment>()
+                .HasOne(e => e.Course)
+                .WithMany(c => c.Enrollments)
+                .HasForeignKey(e => e.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+ 
+         // CourseContent → Course (one-to-many)
+            builder.Entity<CourseContent>()
+                .HasOne(cc => cc.Course)
+                .WithMany(c => c.Contents)
+                .HasForeignKey(cc => cc.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+ 
+            // Unique join code per course
+            builder.Entity<Course>()
+                .HasIndex(c => c.JoinCode)
+                .IsUnique();
+ 
+            // Prevent duplicate enrollments
+            builder.Entity<Enrollment>()
+                .HasIndex(e => new { e.StudentId, e.CourseId })
+                .IsUnique();
+
+
+
+
+     //--------------------------Assigment----------------------------------------------------
+
+
+
+
+            // Assignment → Course ( عندما يحذف الكورس يحذف معاه الواجبات )
+            builder.Entity<Assignment>()
+                .HasOne(a => a.Course)
+                .WithMany(c => c.Assignments)
+                .HasForeignKey(a => a.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+ 
+            // Assignment → Teacher (لا cascade على المستخدم)
+            builder.Entity<Assignment>()
+                .HasOne(a => a.Teacher)
+                .WithMany()
+                .HasForeignKey(a => a.TeacherId)
+                .OnDelete(DeleteBehavior.Restrict);
+ 
+            // AssignmentSubmission → Assignment
+            builder.Entity<AssignmentSubmission>()
+                .HasOne(s => s.Assignment)
+                .WithMany(a => a.Submissions)
+                .HasForeignKey(s => s.AssignmentId)
+                .OnDelete(DeleteBehavior.Cascade);
+ 
+            // AssignmentSubmission → Student
+            builder.Entity<AssignmentSubmission>()
+                .HasOne(s => s.Student)
+                .WithMany()
+                .HasForeignKey(s => s.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
+ 
+            // Unique: طالب يُسلِّم مرة واحدة لكل واجب
+            builder.Entity<AssignmentSubmission>()
+                .HasIndex(s => new { s.AssignmentId, s.StudentId })
+                .IsUnique();
+ 
+
+         
+                    }
+                }
+            }

@@ -1,0 +1,611 @@
+@model platform.Models.Course
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = "~/Views/Shared/_TeacherLayout.cshtml";
+}
+
+<div class="page" dir="rtl">
+
+    <a asp-action="Index" class="back-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 5px;">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        العودة للوحة التحكم
+    </a>
+
+    <div class="course-hero">
+        <div class="course-hero__content">
+            <h1 class="course-hero__title">@Model.Title</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p class="course-header__desc">@Model.Description</p>
+            }
+        </div>
+
+        <div class="course-hero__meta">
+            <div class="meta-chip">
+                <span class="jc-label">عدد الساعات</span>
+                <code class="jc-value">@Model.CreditHours</code>
+            </div>
+            <div class="meta-chip">
+                <span class="jc-label">رقم المادة</span>
+                <code class="jc-value">@Model.CourseNumber</code>
+            </div>
+            <div class="meta-chip">
+                <span class="jc-label">كود الانضمام</span>
+                <code class="jc-value">@Model.JoinCode</code>
+            </div>
+        </div>
+    </div>
+
+    <div class="mini-stats">
+        <div class="mini-stat card">
+            <span class="mini-stat__n">@Model.Enrollments.Count</span>
+            <span class="mini-stat__l">طالب مسجل</span>
+        </div>
+        <div class="mini-stat card">
+            <span class="mini-stat__n">@Model.Contents.Count</span>
+            <span class="mini-stat__l">ملف تعليمي</span>
+        </div>
+        <div class="mini-stat card">
+            <span class="mini-stat__n">@(Model.Assignments?.Count ?? 0)</span>
+            <span class="mini-stat__l">واجب مطروح</span>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert--success">✅ @TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert--error">❌ @TempData["Error"]</div>
+    }
+
+    <div class="section-divider">
+        <h3>📚 إدارة الملفات التعليمية</h3>
+        <hr />
+    </div>
+
+    <div class="card">
+        <h2 class="card__title">
+            الملفات المرفوعة
+            <span class="badge badge--soft">@Model.Contents.Count</span>
+        </h2>
+        @if (!Model.Contents.Any())
+        {
+            <div class="empty-state">
+                <p class="no-files">لا توجد ملفات تعليمية مرفوعة بعد.</p>
+            </div>
+        }
+        else
+        {
+            <ul class="file-list">
+                @foreach (var f in Model.Contents.OrderByDescending(c => c.UploadedAt))
+                {
+                    <li class="file-item">
+                        <span class="file-item__icon">@GetIcon(f.FileType)</span>
+                        <div class="file-item__info">
+                            <span class="file-item__name">@f.Title</span>
+                            <span class="file-item__meta">@f.FileType.ToUpper() • رفع في @f.UploadedAt.ToString("dd/MM/yyyy")</span>
+                        </div>
+
+                        <div class="file-item__actions">
+                            <a href="@f.FilePath" target="_blank" class="btn-action btn-action--dl">تحميل</a>
+                            <form asp-action="DeleteContent" method="post" style="display:inline;" onsubmit="return confirm('هل أنت متأكد من حذف هذا الملف نهائياً؟');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@f.Id" />
+                                <button type="submit" class="btn-action btn-action--del">حذف</button>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <div class="card" style="background: #FAFAFA; border: 1px dashed #E2E8F0 !important;">
+        <h2 class="card__title" style="font-size: 1rem; color: #475569;">+ رفع ملف تعليمي جديد</h2>
+        <form asp-action="UploadFile" method="post" enctype="multipart/form-data" id="uploadFileForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="courseId" value="@Model.Id" />
+
+            <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 8px;">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <p class="upload-zone__text">اضغط هنا لاختيار ملف، أو قم بسحبه وإفلاته</p>
+                <input type="file" name="file" id="fileInput" class="field__input" style="display: none;" required onchange="document.getElementById('uploadFileBtn').style.display='inline-block';" />
+            </div>
+            <div style="text-align: left; margin-top: 15px;">
+                <button type="submit" id="uploadFileBtn" class="btn-primary" style="display: none;">⬆ تأكيد الرفع</button>
+            </div>
+        </form>
+    </div>
+
+    @if (User.IsInRole("Teacher"))
+    {
+        <div class="section-divider" style="margin-top: 40px;">
+            <h3>📝 إدارة الواجبات والتكليفات</h3>
+            <hr />
+        </div>
+
+        <div class="card">
+            <div class="card-header-flex">
+                <h2 class="card__title" style="margin: 0;">
+                    الواجبات الحالية
+                    <span class="badge badge--success">@(Model.Assignments?.Count ?? 0)</span>
+                </h2>
+
+                <a asp-controller="Assignment" asp-action="Create" asp-route-courseId="@Model.Id" class="btn-primary" style="padding: 8px 16px; font-size: 0.9rem; text-decoration: none;">
+                    + إضافة واجب جديد
+                </a>
+            </div>
+
+            @if (Model.Assignments == null || !Model.Assignments.Any())
+            {
+                <div class="empty-state" style="padding: 1.5rem 0;">
+                    <p class="no-files">لم تقم بإضافة أي واجبات لهذه المادة بعد.</p>
+                </div>
+            }
+            else
+            {
+                <ul class="file-list" style="margin-top: 15px;">
+                    @foreach (var assignment in Model.Assignments.OrderByDescending(a => a.CreatedAt))
+                    {
+                        bool isExpired = DateTime.Now > assignment.DueDate;
+
+                        <li class="file-item">
+                            <span class="file-item__icon">📋</span>
+                            <div class="file-item__info">
+                                <span class="file-item__name">@assignment.Title</span>
+                                <span class="file-item__meta" style="color: @(isExpired ? "#C94B4B" : "#64748B"); font-weight: @(isExpired ? "700" : "500");">
+                                    آخر موعد للتسليم: @assignment.DueDate.ToString("dd/MM/yyyy hh:mm tt")
+                                    @(isExpired ? "(انتهى الوقت)" : "(متاح)") | الدرجة: @assignment.MaxGrade
+                                </span>
+                            </div>
+
+                            <div class="file-item__actions">
+                                @if (!string.IsNullOrEmpty(assignment.FilePath))
+                                {
+                                    <a href="@assignment.FilePath" target="_blank" class="btn-action btn-action--dl" style="background:#E2E8F0;">مرفق الواجب</a>
+                                }
+
+                                <a asp-controller="Assignment" asp-action="Details" asp-route-id="@assignment.Id" class="btn-action btn-action--dl">التسليمات</a>
+
+                                <form asp-controller="Assignment" asp-action="Delete" asp-route-id="@assignment.Id" method="post" style="display:inline;" onsubmit="return confirm('هل أنت متأكد من حذف هذا الواجب؟ سيتم حذف تسليمات الطلاب أيضاً.');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-action btn-action--del">حذف</button>
+                                </form>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    }
+
+    <div class="section-divider" style="margin-top: 40px;">
+        <h3>👥 إدارة الطلاب</h3>
+        <hr />
+    </div>
+
+    <div class="card">
+        <div class="card-header-flex">
+            <h2 class="card__title" style="margin: 0;">
+                الطلاب المسجلون
+                <span class="badge badge--soft">@Model.Enrollments.Count</span>
+            </h2>
+
+            <a asp-action="CourseStudents" asp-route-id="@Model.Id" class="btn-primary" style="padding: 8px 16px; font-size: 0.95rem; text-decoration: none; background: #EEF2FF; color: #335495; border: 1px solid #C7D2FE;">
+                عرض وإدارة جميع الطلاب
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px; vertical-align: text-top;">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                    <polyline points="10 17 15 12 10 7"></polyline>
+                    <line x1="15" y1="12" x2="3" y2="12"></line>
+                </svg>
+            </a>
+        </div>
+        <p style="color: #64748B; font-size: 0.95rem; margin-top: 15px; margin-bottom: 0;">
+            يمكنك من خلال صفحة إدارة الطلاب متابعة الحضور، الغياب، تقييم الأداء، وتصدير الكشوفات الخاصة بمادتك.
+        </p>
+    </div>
+</div>
+
+@functions {
+    string GetIcon(string t) => (t ?? "").ToLower() switch
+    {
+        "pdf" => "📄",
+        "doc" or "docx" => "📝",
+        "ppt" or "pptx" => "📊",
+        "mp4" or "avi" => "🎬",
+        "jpg" or "jpeg" or "png" => "🖼",
+        _ => "📁"
+    };
+}
+
+<style>
+    body {
+        background: #F8F9FC;
+        font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .page {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem;
+    }
+
+    .back-link {
+        color: #335495;
+        text-decoration: none;
+        font-size: 1rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        transition: opacity 0.2s;
+    }
+
+        .back-link:hover {
+            opacity: 0.8;
+        }
+
+    .section-divider {
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+        .section-divider h3 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #1E293B;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .section-divider hr {
+            flex: 1;
+            border: none;
+            border-top: 2px dashed #E2E8F0;
+            margin: 0;
+        }
+
+    /* ── تم تصغير وتعديل الـ Hero ── */
+    .course-hero {
+        background: #1A365D;
+        border-radius: 16px; /* تم التصغير من 20px */
+        padding: 1.5rem 2rem; /* تم التصغير من 2.5rem 3rem */
+        color: white;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem; /* تم التصغير من 1.5rem */
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px rgba(51, 84, 149, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .course-hero::after {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: -50px;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+    .course-hero__title {
+        font-size: 1.7rem; /* تم التصغير من 2.2rem */
+        font-weight: 800;
+        margin: 0 0 0.25rem;
+        letter-spacing: -0.5px;
+    }
+
+    .course-header__desc {
+        margin: 0;
+        color: #E2E8F0;
+        font-size: 0.95rem; /* تم التصغير من 1.05rem */
+        max-width: 700px;
+        line-height: 1.5;
+    }
+
+    .course-hero__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem; /* تم التصغير من 1.5rem */
+        margin-top: 0.25rem;
+    }
+
+    .meta-chip {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+    }
+
+    .jc-label {
+        font-size: 0.8rem;
+        color: #CBD5E1;
+        font-weight: 600;
+    }
+
+    .jc-value {
+        background: rgba(255, 255, 255, 0.12) !important;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        padding: 3px 6px; /* تم التصغير من 8px 16px */
+        border-radius: 5px;
+        font-weight: 700;
+        font-family: 'Courier New', Courier, monospace;
+        letter-spacing: 1.5px;
+        color: white;
+        font-size: 1rem; /* تم التصغير من 1.15rem */
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    /* Cards & Rest of UI */
+    .card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 1.75rem !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02) !important;
+        border: 1px solid #E5E7EB !important;
+        margin-bottom: 1.5rem;
+    }
+
+    .card-header-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .card__title {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #1E293B;
+        margin: 0 0 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .badge {
+        padding: 4px 12px;
+        border-radius: 99px;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .badge--soft {
+        background: #EEF2FF;
+        color: #335495;
+    }
+
+    .badge--success {
+        background: #ECFDF3;
+        color: #0CA678;
+    }
+
+    .mini-stats {
+        display: flex;
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+
+    .mini-stat {
+        flex: 1;
+        text-align: center;
+        margin-bottom: 0;
+        padding: 1.25rem !important;
+    }
+
+    .mini-stat__n {
+        display: block;
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #335495;
+        line-height: 1.2;
+    }
+
+    .mini-stat__l {
+        color: #64748B;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-top: 5px;
+        display: block;
+    }
+
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .alert--success {
+        background: #ECFDF3;
+        color: #0CA678;
+        border: 1px solid #D1FBE9;
+    }
+
+    .alert--error {
+        background: #FFF5F5;
+        color: #C94B4B;
+        border: 1px solid #FED7D7;
+    }
+
+    .upload-zone {
+        border: 2px dashed #CBD5E1;
+        border-radius: 12px;
+        padding: 25px 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        background: #FFFFFF;
+    }
+
+        .upload-zone:hover {
+            border-color: #335495;
+            background: #EEF2FF;
+        }
+
+    .upload-zone__text {
+        font-weight: 700;
+        color: #334155;
+        margin: 0 0 4px 0;
+        font-size: 1.05rem;
+    }
+
+    .btn-primary {
+        display: inline-block;
+        background: #335495;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 0.8rem 2rem;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+        .btn-primary:hover {
+            background: #1e3a8a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(51,84,149,0.3);
+            color: #fff;
+        }
+
+    .file-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .file-item {
+        display: flex;
+        align-items: center;
+        padding: 1.2rem 0;
+        border-bottom: 1px solid #F1F5F9;
+        gap: 1rem;
+    }
+
+        .file-item:last-child {
+            border: none;
+            padding-bottom: 0;
+        }
+
+    .file-item__icon {
+        font-size: 1.8rem;
+    }
+
+    .file-item__info {
+        flex: 1;
+    }
+
+    .file-item__name {
+        display: block;
+        font-weight: 700;
+        color: #1E293B;
+        font-size: 1.05rem;
+        margin-bottom: 4px;
+    }
+
+    .file-item__meta {
+        font-size: 0.85rem;
+        color: #64748B;
+        font-weight: 600;
+    }
+
+    .file-item__actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-action {
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+    }
+
+    .btn-action--dl {
+        background: #F1F5F9;
+        color: #475569;
+        border: 1px solid #E2E8F0;
+    }
+
+        .btn-action--dl:hover {
+            background: #E2E8F0;
+            color: #335495;
+        }
+
+    .btn-action--del {
+        color: #C94B4B !important;
+        background: #FFF5F5 !important;
+        border: 1px solid #FED7D7 !important;
+    }
+
+        .btn-action--del:hover {
+            background: #FEE2E2 !important;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 2rem 0;
+    }
+
+    .no-files {
+        color: #94A3B8;
+        font-weight: 600;
+        margin: 0;
+        font-size: 1.05rem;
+    }
+
+    @@media (max-width: 768px) {
+        .course-hero {
+            padding: 1.5rem;
+        }
+
+        .course-hero__title {
+            font-size: 1.5rem;
+        }
+
+        .mini-stats {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .card-header-flex {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .file-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .file-item__actions {
+            width: 100%;
+            justify-content: flex-start;
+            margin-top: 10px;
+        }
+    }
+</style>

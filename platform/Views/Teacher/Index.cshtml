@@ -1,0 +1,476 @@
+@model platform.ViewModels.PlatformViewModel.TeacherDashboardViewModel
+@{
+    ViewData["Title"] = "لوحة تحكم الأستاذ";
+    Layout = "~/Views/Shared/_TeacherLayout.cshtml";
+    // تم تعديل الألوان لتكون أكثر هدوءاً واحترافية وتتماشى مع لون اللوجو الأساسي
+    var color = "#E2E8F0";
+    int ci = 0;
+}
+
+<div class="dash" dir="rtl">
+
+    <div class="welcome-section">
+        <h2 class="welcome-title">مرحباً، أستاذ @Model.TeacherName!</h2>
+        <p class="welcome-subtitle">إليك ما يحدث في موادك الدراسية اليوم.</p>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon-wrapper bg-blue-soft">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13 C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13 C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13 C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">@Model.ActiveCoursesCount</span>
+                <span class="stat-label">المواد النشطة</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrapper bg-purple-soft">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857 M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857 m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">@Model.TotalStudents</span>
+                <span class="stat-label">إجمالي الطلاب</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrapper bg-orange-soft">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586 a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">@Model.Courses.Sum(c => c.Contents.Count)</span>
+                <span class="stat-label">ملفات مرفوعة</span>
+            </div>
+        </div>
+
+        <a asp-action="CreateCourse" class="stat-card create-course-card">
+            <div class="stat-icon-wrapper" style="background: rgba(255,255,255,0.15); color: white;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number text-white" style="font-size: 1.15rem;">إنشاء مادة</span>
+                <span class="stat-label text-white-50">أضف مادة جديدة</span>
+            </div>
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert--success">✅ @TempData["Success"]</div>
+    }
+
+    <h3 class="section-title">موادي الدراسية</h3>
+
+    @if (!Model.Courses.Any())
+    {
+        <div class="empty">
+            <p>لم تُنشئ أي مادة بعد.</p>
+            <a asp-action="CreateCourse" class="btn-cta">+ إنشاء أول مادة</a>
+        </div>
+    }
+    else
+    {
+        <div class="grid">
+            @foreach (var course in Model.Courses)
+            {
+                
+
+                <a asp-action="CourseDetails" asp-route-id="@course.Id" class="course-card">
+                    <div class="course-card__banner" style="background:@color;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="none" viewBox="0 0 24 24" stroke="#8E9EAB" stroke-width="1.2" opacity="0.9">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13 C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13 C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13 C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+
+                    <div class="course-card__body">
+                        <h4 class="course-card__title">@course.Title</h4>
+
+                        <div class="course-card__row">
+                            <span class="detail-label">الطلاب</span>
+                            <span class="detail-value">@course.Enrollments.Count</span>
+                        </div>
+
+                        <div class="course-card__row">
+                            <span class="detail-label">الملفات المرفوعة</span>
+                            <span class="detail-value badge-warning">@course.Contents.Count</span>
+                        </div>
+
+                        <div class="course-card__row">
+                            <span class="detail-label">كود الانضمام</span>
+                            <div class="code-container" onclick="event.preventDefault(); copyCode('@course.JoinCode', this);">
+                                <code class="detail-value text-muted">@course.JoinCode</code>
+                                <button type="button" class="copy-btn" title="نسخ الكود">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+</div>
+
+<script>
+    function copyCode(text, element) {
+        navigator.clipboard.writeText(text).then(function () {
+            let btn = element.querySelector('.copy-btn');
+            let originalHtml = btn.innerHTML;
+            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#10B981" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>';
+            setTimeout(function () {
+                btn.innerHTML = originalHtml;
+            }, 2000);
+        });
+    }
+</script>
+
+<style>
+    /* ─── Base Styles ─── */
+    body {
+        background: #F8F9FC;
+        font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    .dash {
+        max-width: 100%;
+        width: 100%;
+        margin: 0;
+        padding: 1.5rem 2.5rem;
+    }
+
+    /* ─── Welcome Section ─── */
+    .welcome-section {
+        text-align: right;
+        margin-bottom: 2rem;
+    }
+
+    .welcome-title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #101828;
+        margin: 0 0 0.4rem;
+    }
+
+    .welcome-subtitle {
+        font-size: 0.95rem;
+        color: #64748B;
+        font-weight: 500;
+        margin: 0;
+    }
+
+    /* ─── Stats Grid (Horizontal Style) ─── */
+    .stats-grid {
+        display: flex;
+        gap: 1.25rem;
+        margin-bottom: 2.5rem;
+        flex-wrap: wrap;
+    }
+
+    .stat-card {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        background: #fff;
+        border-radius: 16px;
+        padding: 1.25rem 1.5rem;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        flex: 1;
+        min-width: 220px;
+        min-height: 120px;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+        }
+
+    /* Icons Backgrounds */
+    .stat-icon-wrapper {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .bg-blue-soft {
+        background: #EFF6FF;
+        color: #335495;
+    }
+
+    .bg-purple-soft {
+        background: #FAF5FF;
+        color: #8B5CF6;
+    }
+
+    .bg-orange-soft {
+        background: #FFF7ED;
+        color: #F59E0B;
+    }
+
+    /* Texts */
+    .stat-info {
+        text-align: right;
+    }
+
+    .stat-number {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #101828;
+        line-height: 1.2;
+        margin-bottom: 0.1rem;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: #64748B;
+        font-weight: 500;
+    }
+
+    /* Create CTA Card */
+    .create-course-card {
+        background: #1A365D;
+        #335495 border: none;
+    }
+
+        .create-course-card:hover {
+            background: #254078;
+        }
+
+    .text-white {
+        color: #ffffff !important;
+    }
+
+    .text-white-50 {
+        color: rgba(255,255,255,0.85) !important;
+    }
+
+    /* ─── Section Title ─── */
+    .section-title {
+        font-size: 1.7rem;
+        font-weight: 710;
+        color: #101828;
+        margin: 3.7rem 0 2.2rem;
+        text-align: right;
+    }
+
+    /* ─── Alerts ─── */
+    .alert {
+        padding: 1rem 1.2rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .alert--success {
+        background: #ECFDF3;
+        color: #15803D;
+        border: 1px solid #BBF7D0;
+    }
+
+    /* ─── Course Cards Grid ─── */
+    /* ─── Course Cards Grid ─── */
+    .grid {
+        display: grid;
+        /* هذا السطر يضمن 3 أعمدة متساوية تماماً مهما كان عدد المواد */
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        width: 100%;
+        margin-bottom: 4rem; /* مسافة أمان في أسفل الصفحة */
+        align-items: stretch;
+    }
+
+    /* Course Card */
+    .course-card {
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        text-decoration: none;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        height: 100%; /* لضمان تساوي الارتفاع في الصف الواحد */
+        /* حذفنا الـ margin-bottom اللي كان بيبوظ المسافات */
+    }
+
+        .course-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px -3px rgba(0,0,0,0.1);
+        }
+
+    /* تعديل بسيط للبانر عشان مياخدش مساحة كبيرة في الصف التاني */
+    .course-card__banner {
+        height: 130px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .course-card__body {
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1; /* يجعل المحتوى يمتد لدفع العناصر للأسفل */
+    }
+
+    .course-card__title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #101828;
+        margin: 0 0 1.3rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .course-card__row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+        .course-card__row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-top: auto; /* يجبر الصف الأخير (كود الانضمام) على النزول لأسفل الكارت دائماً */
+        }
+
+    .detail-label {
+        font-size: 0.9rem;
+        color: #64748B;
+        font-weight: 500;
+    }
+
+    .detail-value {
+        font-size: 0.9rem;
+        color: #1E293B;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    /* تصميم جزئية النسخ */
+    .code-container {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #F8FAFC;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        transition: background 0.2s;
+        cursor: pointer;
+    }
+
+        .code-container:hover {
+            background: #E2E8F0;
+        }
+
+    .text-muted {
+        color: #64748B;
+        font-family: monospace;
+        letter-spacing: 1px;
+    }
+
+    .copy-btn {
+        background: none;
+        border: none;
+        color: #64748B;
+        cursor: pointer;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .code-container:hover .copy-btn {
+        color: #335495;
+    }
+
+    .badge-warning {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #FFF7ED;
+        color: #D97706;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        min-width: 24px;
+    }
+
+    /* ─── Empty State ─── */
+    .empty {
+        text-align: center;
+        color: #64748B;
+        padding: 4rem;
+        background: #fff;
+        border-radius: 16px;
+        border: 1px dashed #CBD5E1;
+    }
+
+    .btn-cta {
+        display: inline-block;
+        background: #335495;
+        color: #fff;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 1rem;
+        transition: background 0.2s;
+    }
+
+        .btn-cta:hover {
+            background: #254078;
+        }
+
+    /* Responsive */
+    @@media (max-width: 992px) {
+        .grid {
+            grid-template-columns: repeat(2, 1fr); /* كارتين في الشاشات المتوسطة */
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .dash {
+            padding: 1.5rem;
+        }
+
+        .stats-grid {
+            flex-direction: column;
+        }
+
+        .stat-card {
+            width: 100%;
+        }
+
+        .grid {
+            grid-template-columns: 1fr; /* كارت واحد في الموبايل */
+        }
+    }
+</style>

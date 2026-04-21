@@ -1,0 +1,317 @@
+﻿@model IEnumerable<platform.Models.Course>
+@{
+    ViewData["Title"] = "لوحة التحكم";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var colors = new[] { "#2563EB", "#9333EA", "#16A34A", "#DC2626", "#D97706" };
+    int colorIndex = 0;
+}
+
+<div class="dashboard-wrapper" dir="rtl">
+
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <div>
+            <h2 class="welcome-title">مرحباً بك، @ViewBag.StudentName!</h2>
+            <p class="welcome-sub">إليك ما يحدث في موادك اليوم.</p>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+        <!-- Join Course Card -->
+        <a asp-controller="Course" asp-action="Join" class="stat-card stat-card--join">
+            <div class="stat-icon stat-icon--join">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+            </div>
+            <div>
+                <div class="stat-label">الانضمام إلى مادة</div>
+                <div class="stat-sub">أدخل كود المادة</div>
+            </div>
+        </a>
+
+        <!-- Enrolled Courses Count -->
+        <div class="stat-card">
+            <div class="stat-icon stat-icon--purple">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13
+                             C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13
+                             C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13
+                             C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+            </div>
+            <div>
+                <div class="stat-number">@Model.Count()</div>
+                <div class="stat-label">المواد المسجّلة</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">✅ @TempData["Success"]</div>
+    }
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-info">ℹ️ @TempData["Info"]</div>
+    }
+
+    <!-- Courses Grid -->
+    <h3 class="section-title">موادي الدراسية</h3>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="none"
+                 viewBox="0 0 24 24" stroke="#CBD5E1" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13
+                         C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13
+                         C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13
+                         C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <p>لم تنضم إلى أي مادة بعد.</p>
+            <a asp-controller="Course" asp-action="Join" class="btn-primary">انضم لأول مادة</a>
+        </div>
+    }
+    else
+    {
+        <div class="courses-grid">
+            @foreach (var course in Model)
+            {
+                var color = colors[colorIndex % colors.Length];
+                colorIndex++;
+                <div class="course-card">
+                    <div class="course-banner" style="background: @color;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none"
+                             viewBox="0 0 24 24" stroke="white" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13
+                                     C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13
+                                     C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13
+                                     C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <div class="course-info">
+                        <h4 class="course-title">@course.Title</h4>
+                        <p class="course-teacher">@(course.Teacher?.FullName ?? "—")</p>
+                        <div class="course-meta">
+                            <span>📁 @course.Contents.Count ملف</span>
+                        </div>
+                        <a asp-controller="Student" asp-action="CourseDetails"
+                           asp-route-id="@course.Id" class="btn-view">
+                            عرض المادة
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    body {
+        background: #F1F5F9;
+        font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    .dashboard-wrapper {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+    }
+
+    /* Welcome */
+    .welcome-banner {
+        margin-bottom: 1.75rem;
+    }
+
+    .welcome-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #0F172A;
+        margin: 0 0 .25rem;
+    }
+
+    .welcome-sub {
+        color: #64748B;
+        margin: 0;
+    }
+
+    /* Stats */
+    .stats-row {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+        flex-wrap: wrap;
+    }
+
+    .stat-card {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        background: #fff;
+        border-radius: 14px;
+        padding: 1rem 1.5rem;
+        box-shadow: 0 1px 4px rgba(0,0,0,.08);
+        text-decoration: none;
+        color: inherit;
+        flex: 1;
+        min-width: 220px;
+    }
+
+    .stat-card--join {
+        border: 2px dashed #CBD5E1;
+        background: #F8FAFC;
+    }
+
+    .stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .stat-icon--join {
+        background: #DBEAFE;
+        color: #2563EB;
+    }
+
+    .stat-icon--purple {
+        background: #EDE9FE;
+        color: #7C3AED;
+    }
+
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #0F172A;
+    }
+
+    .stat-label {
+        font-size: .95rem;
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .stat-sub {
+        font-size: .8rem;
+        color: #94A3B8;
+    }
+
+    /* Alerts */
+    .alert {
+        padding: .9rem 1.2rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        font-size: .95rem;
+    }
+
+    .alert-success {
+        background: #DCFCE7;
+        color: #15803D;
+    }
+
+    .alert-info {
+        background: #DBEAFE;
+        color: #1D4ED8;
+    }
+
+    /* Section title */
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #0F172A;
+        margin: 0 0 1rem;
+    }
+
+    /* Courses Grid */
+    .courses-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .course-card {
+        background: #fff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+
+    .course-banner {
+        height: 140px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .course-info {
+        padding: 1.2rem;
+    }
+
+    .course-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0F172A;
+        margin: 0 0 .3rem;
+    }
+
+    .course-teacher {
+        color: #64748B;
+        font-size: .9rem;
+        margin: 0 0 .75rem;
+    }
+
+    .course-meta {
+        color: #94A3B8;
+        font-size: .85rem;
+        margin-bottom: 1rem;
+    }
+
+    .btn-view {
+        display: inline-block;
+        background: #2563EB;
+        color: #fff;
+        padding: .55rem 1.4rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: .9rem;
+        font-weight: 600;
+        transition: background .2s;
+    }
+
+        .btn-view:hover {
+            background: #1D4ED8;
+            color: #fff;
+        }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 1rem;
+        color: #94A3B8;
+    }
+
+        .empty-state p {
+            margin: 1rem 0;
+            font-size: 1.05rem;
+        }
+
+    .btn-primary {
+        background: #2563EB;
+        color: #fff;
+        padding: .6rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+</style>

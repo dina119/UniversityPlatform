@@ -1,0 +1,284 @@
+﻿@model  platform.Models.Course
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="details-wrapper" dir="rtl">
+
+    <!-- Back Button -->
+    <a asp-controller="Student" asp-action="Index" class="back-link">
+        ← العودة إلى لوحة التحكم
+    </a>
+
+    <!-- Course Header -->
+    <div class="course-header">
+        <div class="course-header__icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none"
+                 viewBox="0 0 24 24" stroke="white" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13
+                         C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13
+                         C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13
+                         C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+        </div>
+        <div>
+            <h1 class="course-header__title">@Model.Title</h1>
+            <p class="course-header__teacher">
+                أستاذ المادة: <strong>@(Model.Teacher?.FullName ?? "—")</strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- Description -->
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <div class="section-card">
+            <h2 class="section-card__title">وصف المادة</h2>
+            <p class="section-card__text">@Model.Description</p>
+        </div>
+    }
+    <!-- CreditsHours -->
+    @if (!string.IsNullOrWhiteSpace(Model.CreditHours.ToString()))
+    {
+        <div class="section-card">
+            <h2 class="section-card__title">عدد ساعات المادة</h2>
+            <p class="section-card__text">@Model.CreditHours</p>
+        </div>
+    }
+
+    <!--Cource Number -->
+    @if (!string.IsNullOrWhiteSpace(Model.CourseNumber))
+    {
+        <div class="section-card">
+            <h2 class="section-card__title">رقم المادة</h2>
+            <p class="section-card__text">@Model.CourseNumber</p>
+        </div>
+    }
+
+    <!-- Course Content Files -->
+    <div class="section-card">
+        <h2 class="section-card__title">
+            المحتوى التعليمي
+            <span class="badge">@Model.Contents.Count</span>
+        </h2>
+
+        @if (!Model.Contents.Any())
+        {
+            <div class="no-content">
+                <p>لا يوجد محتوى مرفوع حتى الآن.</p>
+            </div>
+        }
+        else
+        {
+            <ul class="content-list">
+                @foreach (var item in Model.Contents.OrderByDescending(c => c.UploadedAt))
+                {
+                    <li class="content-item">
+                        <div class="content-item__icon @GetIconClass(item.FileType)">
+                            @GetFileIcon(item.FileType)
+                        </div>
+                        <div class="content-item__info">
+                            <span class="content-item__name">@item.Title</span>
+                            <span class="content-item__meta">
+                                @item.FileType &nbsp;·&nbsp;
+                                @item.UploadedAt.ToString("dd/MM/yyyy")
+                            </span>
+                        </div>
+                        <a href="#" class="content-item__download" title="تحميل">
+                            ⬇
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+  
+</div>
+
+@functions {
+    string GetIconClass(string fileType)
+    {
+        return fileType?.ToLower() switch
+        {
+            "pdf" => "icon--pdf",
+            "docx" or "doc" => "icon--word",
+            "pptx" or "ppt" => "icon--ppt",
+            "mp4" or "avi" => "icon--video",
+            _ => "icon--file"
+        };
+    }
+
+    string GetFileIcon(string fileType)
+    {
+        return fileType?.ToLower() switch
+        {
+            "pdf" => "📄",
+            "docx" or "doc" => "📝",
+            "pptx" or "ppt" => "📊",
+            "mp4" or "avi" => "🎬",
+            _ => "📁"
+        };
+    }
+}
+
+<style>
+    body {
+        background: #F1F5F9;
+        font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    .details-wrapper {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        color: #2563EB;
+        text-decoration: none;
+        font-size: .9rem;
+        margin-bottom: 1.5rem;
+    }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+    /* Header */
+    .course-header {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        background: linear-gradient(135deg, #2563EB, #7C3AED);
+        border-radius: 16px;
+        padding: 1.75rem 2rem;
+        margin-bottom: 1.5rem;
+        color: white;
+    }
+
+    .course-header__icon {
+        background: rgba(255,255,255,.2);
+        border-radius: 50%;
+        width: 72px;
+        height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .course-header__title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        margin: 0 0 .3rem;
+    }
+
+    .course-header__teacher {
+        margin: 0;
+        opacity: .85;
+        font-size: .95rem;
+    }
+
+    /* Cards */
+    .section-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 1.5rem;
+        box-shadow: 0 1px 6px rgba(0,0,0,.08);
+        margin-bottom: 1.25rem;
+    }
+
+    .section-card__title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #0F172A;
+        margin: 0 0 1rem;
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+    }
+
+    .section-card__text {
+        color: #475569;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .badge {
+        background: #DBEAFE;
+        color: #2563EB;
+        padding: .15rem .6rem;
+        border-radius: 99px;
+        font-size: .8rem;
+    }
+
+    /* Content List */
+    .content-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .content-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: .85rem 0;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+        .content-item:last-child {
+            border-bottom: none;
+        }
+
+    .content-item__icon {
+        font-size: 1.6rem;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #F8FAFC;
+        flex-shrink: 0;
+    }
+
+    .content-item__info {
+        flex: 1;
+    }
+
+    .content-item__name {
+        display: block;
+        font-weight: 600;
+        color: #1E293B;
+    }
+
+    .content-item__meta {
+        font-size: .8rem;
+        color: #94A3B8;
+    }
+
+    .content-item__download {
+        color: #2563EB;
+        text-decoration: none;
+        font-size: 1.2rem;
+        padding: .4rem;
+        border-radius: 8px;
+    }
+
+        .content-item__download:hover {
+            background: #EFF6FF;
+        }
+
+    .no-content {
+        text-align: center;
+        color: #94A3B8;
+        padding: 2rem 0;
+    }
+</style>

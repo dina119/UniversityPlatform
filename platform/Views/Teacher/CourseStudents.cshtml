@@ -1,0 +1,449 @@
+﻿@model platform.Models.Course
+@{
+    ViewData["Title"] = "إدارة طلاب المادة";
+    Layout = "~/Views/Shared/_TeacherLayout.cshtml";
+}
+
+<div class="page" dir="rtl">
+
+    <div class="header-container">
+        <div class="header-titles">
+            <a asp-action="CourseDetails" asp-route-id="@Model.Id" class="back-link">
+                العودة لتفاصيل المادة
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </a>
+            <h1 class="page-title">إدارة الطلاب: @Model.Title</h1>
+            <p class="page-subtitle">متابعة حضور الطلاب، درجاتهم، وتصدير الكشوفات.</p>
+        </div>
+
+        <div class="header-stats">
+            <div class="stat-badge">
+                <span class="stat-value">@Model.Enrollments.Count</span>
+                <span class="stat-label">إجمالي الطلاب</span>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert--success">✅ @TempData["Success"]</div>
+    }
+
+    <div class="card table-card">
+
+        <div class="table-toolbar">
+            <div class="search-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="studentSearch" placeholder="ابحث باسم الطالب أو البريد الإلكتروني..." onkeyup="filterTable()" />
+            </div>
+
+            <div class="toolbar-actions">
+                <a asp-action="ExportStudentsToExcel" asp-route-id="@Model.Id" class="btn-export">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    تصدير الكشف (Excel)
+                </a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="students-table" id="studentsTable">
+                <thead>
+                    <tr>
+                        <th>الطالب</th>
+                        <th>البريد الإلكتروني</th>
+                        <th class="text-center">تاريخ الانضمام</th>
+                        <th class="text-center">الحالة</th>
+                        <th class="text-center">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Enrollments.Any())
+                    {
+                        <tr>
+                            <td colspan="5">
+                                <div class="empty-state">
+                                    <p class="no-data">لم ينضم أي طالب لهذه المادة حتى الآن.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var enrollment in Model.Enrollments.OrderByDescending(e => e.EnrolledAt))
+                        {
+                            <tr class="student-row">
+                                <td>
+                                    <div class="student-cell">
+                                        <div class="student-avatar">
+                                            @(string.IsNullOrEmpty(enrollment.Student?.FullName) ? "?" : enrollment.Student.FullName.Substring(0, 1))
+                                        </div>
+                                        <span class="student-name">@(enrollment.Student?.FullName ?? enrollment.Student?.UserName)</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="student-email">@enrollment.Student?.Email</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="student-date">@enrollment.EnrolledAt.ToString("dd/MM/yyyy")</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge badge--active">نشط</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="action-buttons">
+                                        <button class="btn-icon btn-view" title="عرض التقييم">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        </button>
+                                        <button class="btn-icon btn-delete" title="إزالة الطالب" onclick="return confirm('هل أنت متأكد من إزالة هذا الطالب من المادة؟');">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterTable() {
+        var input = document.getElementById("studentSearch");
+        var filter = input.value.toUpperCase();
+        var table = document.getElementById("studentsTable");
+        var tr = table.getElementsByClassName("student-row");
+
+        for (var i = 0; i < tr.length; i++) {
+            var tdName = tr[i].getElementsByTagName("td")[0];
+            var tdEmail = tr[i].getElementsByTagName("td")[1];
+            if (tdName || tdEmail) {
+                var txtValueName = tdName.textContent || tdName.innerText;
+                var txtValueEmail = tdEmail.textContent || tdEmail.innerText;
+                if (txtValueName.toUpperCase().indexOf(filter) > -1 || txtValueEmail.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+    }
+</script>
+
+<style>
+    /* ─── الأساسيات ─── */
+    body {
+        background: #F8F9FC;
+        font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .page {
+        /* تم توسيع الصفحة لتملا الشاشة بشكل أفضل دون أن تكون ممتدة بشكل مزعج */
+        width: 96%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 3rem 1.5rem;
+    }
+
+    /* ─── ترتيب الهيدر ─── */
+    .header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 2.5rem;
+    }
+
+    .header-titles {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .back-link {
+        color: #64748B;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        flex-direction: row-reverse;
+        gap: 8px;
+        margin-bottom: 1.5rem;
+        transition: color 0.2s;
+    }
+
+        .back-link:hover {
+            color: #335495;
+        }
+
+    .page-title {
+        font-size: 1.75rem; /* تصغير متناسق */
+        font-weight: 800;
+        color: #1E293B;
+        margin: 0 0 0.5rem;
+    }
+
+    .page-subtitle {
+        font-size: 0.95rem;
+        color: #64748B;
+        margin: 0;
+    }
+
+    .stat-badge {
+        background: #fff;
+        border: 1px solid #E2E8F0;
+        padding: 10px 20px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        flex-direction: row-reverse;
+        gap: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .stat-value {
+        font-size: 1.6rem; /* تصغير متناسق */
+        font-weight: 800;
+        color: #335495;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    /* ─── الكروت ─── */
+    .card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+        border: 1px solid #E5E7EB;
+        overflow: hidden;
+    }
+
+    .table-card {
+        padding: 0;
+    }
+
+    /* ─── شريط الأدوات ─── */
+    .table-toolbar {
+        padding: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #F1F5F9;
+        background: #fff;
+    }
+
+    .search-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #fff;
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 0.6rem 1rem;
+        width: 380px;
+        transition: border-color 0.2s;
+    }
+
+        .search-box:focus-within {
+            border-color: #335495;
+            box-shadow: 0 0 0 3px rgba(51, 84, 149, 0.1);
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            background: transparent;
+            padding: 0;
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: #1E293B;
+        }
+
+            .search-box input::placeholder {
+                color: #94A3B8;
+            }
+
+    .btn-export {
+        background: #fff;
+        color: #475569;
+        border: 1px solid #CBD5E1;
+        border-radius: 10px;
+        padding: 0.6rem 1.2rem;
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+    }
+
+        .btn-export:hover {
+            background: #F8FAFC;
+            border-color: #94A3B8;
+            color: #1E293B;
+        }
+
+    /* ─── الجدول ─── */
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .students-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: right;
+    }
+
+        .students-table th {
+            background: #fff;
+            color: #64748B;
+            /* تم تصغير الخط بشكل كبير ليكون متناسق واحترافي */
+            font-size: 0.95rem;
+            font-weight: 700;
+            padding: 1rem 1.5rem;
+            border-bottom: 2px solid #F1F5F9;
+            white-space: nowrap;
+        }
+
+        .students-table td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #F1F5F9;
+            vertical-align: middle;
+        }
+
+        .students-table tbody tr:hover {
+            background: #F8FAFC;
+        }
+
+        .students-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    .text-center {
+        text-align: center !important;
+    }
+
+    /* ─── عناصر الجدول الداخلية ─── */
+    .student-cell {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .student-avatar {
+        width: 38px;
+        height: 38px;
+        background: #EEF2FF;
+        color: #335495;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .student-name {
+        font-weight: 700;
+        color: #1E293B;
+        font-size: 0.95rem;
+    }
+
+    .student-email {
+        color: #64748B;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .student-date {
+        color: #475569;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .badge {
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .badge--active {
+        background: #ECFDF3;
+        color: #0CA678;
+        border: 1px solid #A7F3D0;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+    }
+
+    .btn-icon {
+        background: #F1F5F9;
+        border: none;
+        border-radius: 8px;
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748B;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .btn-icon:hover {
+            background: #EEF2FF;
+            color: #335495;
+        }
+
+    .btn-delete:hover {
+        background: #FEF2F2;
+        color: #DC2626;
+    }
+
+    /* ─── الموبايل ─── */
+    @@media (max-width: 768px) {
+        .header-container {
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .table-toolbar {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: stretch;
+        }
+
+        .search-box {
+            width: 100%;
+        }
+
+        .btn-export {
+            justify-content: center;
+        }
+    }
+</style>

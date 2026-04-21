@@ -1,0 +1,288 @@
+@model platform.ViewModels.SubmitAssignmentViewModel
+@using platform.Enums
+@using static platform.Enums.Assignmentenums
+@{
+    ViewData["Title"] = "تسليم الواجب";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool isResubmit = Model.ExistingSubmission != null;
+}
+
+<div class="form-page-wrap" dir="rtl">
+
+    <div class="form-header">
+        <h1 class="page-title">@(isResubmit ? "إعادة تسليم الواجب" : "تسليم الواجب")</h1>
+        <p class="page-sub">@Model.AssignmentTitle</p>
+    </div>
+
+    <!-- Assignment Info Card -->
+    <div class="info-card">
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="info-label">نوع الواجب</span>
+                <span class="info-val">
+                    @switch (Model.Type)
+                    {
+                        case AssignmentType.File:  { <text>📄 ملف</text>  break; }
+                        case AssignmentType.Text:  { <text>✏ نص</text>   break; }
+                        case AssignmentType.Image: { <text>🖼 صورة</text> break; }
+                    }
+                </span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">الدرجة القصوى</span>
+                <span class="info-val grade-val">@Model.MaxGrade</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">موعد التسليم</span>
+                <span class="info-val @(Model.IsOverdue ? "overdue-val" : "")">
+                    @Model.DueDate.ToString("dd/MM/yyyy hh:mm tt")
+                    @if (Model.IsOverdue) { <text> ⚠ منتهي</text> }
+                </span>
+            </div>
+        </div>
+        <div class="assignment-desc">@Model.AssignmentDescription</div>
+    </div>
+
+    @if (isResubmit)
+    {
+        <div class="resubmit-notice">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            لديك تسليم سابق. سيتم استبداله بالتسليم الجديد وسيُعاد ضبط حالة التصحيح.
+        </div>
+    }
+
+    <div class="form-card">
+        <form asp-action="Submit" method="post" enctype="multipart/form-data" id="submitForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="AssignmentId" />
+            <input type="hidden" asp-for="AssignmentTitle" />
+            <input type="hidden" asp-for="AssignmentDescription" />
+            <input type="hidden" asp-for="Type" />
+            <input type="hidden" asp-for="MaxGrade" />
+            <input type="hidden" asp-for="DueDate" />
+
+            <div asp-validation-summary="All" class="alert-error" style="display:none;"></div>
+            <div class="alert-error" id="jsError" style="display:none;"></div>
+
+            <!-- ── File Upload ── -->
+            @if (Model.Type == AssignmentType.File || Model.Type == AssignmentType.Image)
+            {
+                <div class="field">
+                    <label class="field-label">
+                        @(Model.Type == AssignmentType.Image ? "رفع صورة" : "رفع ملف")
+                        <span class="req">*</span>
+                    </label>
+                    <div class="file-drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                        <input asp-for="UploadedFile" type="file" id="fileInput"
+                               accept="@(Model.Type == AssignmentType.Image ? ".jpg,.jpeg,.png" : ".pdf,.doc,.docx,.jpg,.jpeg,.png")"
+                               class="file-input-hidden"
+                               onchange="showFileName(this)" />
+                        <div id="dropContent">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                            <p class="drop-text">اضغط لاختيار الملف أو اسحبه هنا</p>
+                            <p class="drop-hint">
+                                @(Model.Type == AssignmentType.Image ? "JPG, PNG فقط" : "PDF, Word, صور")
+                                — حجم أقصى 10MB
+                            </p>
+                        </div>
+                        <div id="fileChosen" style="display:none;" class="file-chosen">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0CA678" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span id="fileChosenName"></span>
+                            <button type="button" onclick="event.stopPropagation();clearFile()" class="file-clear">✕</button>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- ── Text Answer ── -->
+            @if (Model.Type == AssignmentType.Text)
+            {
+                <div class="field">
+                    <label asp-for="TextAnswer" class="field-label">الإجابة النصية <span class="req">*</span></label>
+                    <textarea asp-for="TextAnswer" class="field-input field-textarea"
+                              rows="8" placeholder="اكتب إجابتك هنا..."></textarea>
+                    <div class="char-count" id="charCount">0 حرف</div>
+                    <span asp-validation-for="TextAnswer" class="field-error"></span>
+                </div>
+            }
+
+            <!-- ── Link (always optional) ── -->
+            <div class="field">
+                <label asp-for="Link" class="field-label">
+                    رابط (اختياري)
+                    <span class="field-hint-inline">مثال: Google Drive, GitHub...</span>
+                </label>
+                <div class="input-wrap">
+                    <span class="input-icon">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                        </svg>
+                    </span>
+                    <input asp-for="Link" class="field-input" type="url"
+                           placeholder="https://..." style="direction:ltr;text-align:right;" />
+                </div>
+                <span asp-validation-for="Link" class="field-error"></span>
+            </div>
+
+            <div class="form-footer">
+                <button type="button" onclick="history.back()" class="btn-cancel">إلغاء</button>
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    @(isResubmit ? "إعادة التسليم" : "تسليم الواجب")
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .form-page-wrap { max-width: 680px; margin: 0 auto; padding: 32px 24px; }
+
+    .form-header { margin-bottom: 20px; }
+    .page-title { font-size: 22px; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+    .page-sub   { font-size: 14px; color: #64748B; }
+
+    .info-card {
+        background: #F8FAFC; border: 1px solid #E2E8F0;
+        border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;
+    }
+    .info-grid { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 12px; }
+    .info-item { display: flex; flex-direction: column; gap: 3px; }
+    .info-label { font-size: 11px; font-weight: 700; color: #94A3B8; text-transform: uppercase; }
+    .info-val   { font-size: 14px; font-weight: 600; color: #0F172A; }
+    .grade-val  { color: #335495; }
+    .overdue-val{ color: #DC2626; }
+    .assignment-desc { font-size: 14px; color: #475569; line-height: 1.7; border-top: 1px solid #E2E8F0; padding-top: 12px; }
+
+    .resubmit-notice {
+        display: flex; align-items: flex-start; gap: 8px;
+        padding: 10px 14px; background: #FFFBEB; color: #D97706;
+        border: 1px solid #FDE68A; border-radius: 8px;
+        font-size: 13px; margin-bottom: 16px;
+    }
+
+    .form-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 28px; }
+
+    .alert-error {
+        background: #FEF2F2; border: 1px solid #FECACA;
+        border-radius: 8px; padding: 10px 14px;
+        color: #DC2626; font-size: 13px; margin-bottom: 16px;
+    }
+
+    .field { margin-bottom: 20px; }
+    .field-label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 7px; }
+    .req { color: #EF4444; margin-right: 2px; }
+    .field-hint-inline { font-size: 11px; color: #94A3B8; font-weight: 400; margin-right: 6px; }
+
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-icon { position: absolute; right: 14px; color: #94A3B8; pointer-events: none; display: flex; }
+    .input-wrap:focus-within .input-icon { color: #3B82F6; }
+
+    .field-input {
+        width: 100%; padding: 11px 42px 11px 14px;
+        background: #F8FAFC; border: 1.5px solid #E2E8F0;
+        border-radius: 10px; font-size: 14px;
+        font-family: 'Cairo', sans-serif; color: #0F172A;
+        direction: rtl; outline: none;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .field-input:focus { border-color: #3B82F6; background: #fff; box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+    .field-textarea { padding: 11px 14px; resize: vertical; min-height: 140px; }
+
+    .char-count { font-size: 11px; color: #94A3B8; margin-top: 4px; text-align: left; }
+    .field-error { display: block; font-size: 12px; color: #EF4444; margin-top: 5px; }
+
+    .file-drop-zone {
+        border: 2px dashed #CBD5E1; border-radius: 10px;
+        background: #F8FAFC; cursor: pointer;
+        transition: border-color .15s, background .15s;
+        overflow: hidden;
+    }
+    .file-drop-zone:hover { border-color: #93C5FD; background: #EFF6FF; }
+
+    #dropContent { padding: 36px 20px; text-align: center; }
+    .file-input-hidden { display: none; }
+    .drop-text { font-size: 14px; color: #64748B; margin-top: 10px; }
+    .drop-hint { font-size: 12px; color: #94A3B8; margin-top: 4px; }
+
+    .file-chosen { padding: 14px 16px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #0F172A; }
+    .file-clear { background: none; border: none; cursor: pointer; color: #94A3B8; margin-right: auto; }
+    .file-clear:hover { color: #EF4444; }
+
+    .form-footer { display: flex; gap: 12px; justify-content: flex-end; padding-top: 20px; border-top: 1px solid #F1F5F9; }
+
+    .btn-cancel {
+        padding: 11px 22px; border: 1.5px solid #E2E8F0;
+        border-radius: 10px; font-size: 14px; font-weight: 600;
+        color: #64748B; background: transparent; cursor: pointer;
+        font-family: 'Cairo', sans-serif;
+        transition: background .15s;
+    }
+    .btn-cancel:hover { background: #F8FAFC; }
+
+    .btn-submit {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 11px 26px; background: #335495; color: #fff;
+        border: none; border-radius: 10px;
+        font-size: 14px; font-weight: 700;
+        font-family: 'Cairo', sans-serif; cursor: pointer;
+        box-shadow: 0 4px 14px rgba(37,99,235,.3);
+        transition: background .15s, transform .1s;
+    }
+    .btn-submit:hover { background: #1D4ED8; transform: translateY(-1px); }
+</style>
+
+<script>
+    function showFileName(input) {
+        if (input.files && input.files[0]) {
+            document.getElementById('dropContent').style.display = 'none';
+            document.getElementById('fileChosen').style.display  = 'flex';
+            document.getElementById('fileChosenName').textContent = input.files[0].name;
+        }
+    }
+
+    function clearFile() {
+        document.getElementById('fileInput').value = '';
+        document.getElementById('dropContent').style.display = 'block';
+        document.getElementById('fileChosen').style.display  = 'none';
+    }
+
+    // Char counter for text answer
+    var textarea = document.querySelector('textarea[name="TextAnswer"]');
+    if (textarea) {
+        var counter = document.getElementById('charCount');
+        textarea.addEventListener('input', function () {
+            counter.textContent = this.value.length + ' حرف';
+        });
+    }
+
+    // Client-side: ensure at least one input
+    document.getElementById('submitForm').addEventListener('submit', function (e) {
+        var file   = document.getElementById('fileInput');
+        var text   = document.querySelector('textarea[name="TextAnswer"]');
+        var link   = document.querySelector('input[name="Link"]');
+
+        var hasFile = file && file.files && file.files.length > 0;
+        var hasText = text && text.value.trim().length > 0;
+        var hasLink = link && link.value.trim().length > 0;
+
+        if (!hasFile && !hasText && !hasLink) {
+            e.preventDefault();
+            var err = document.getElementById('jsError');
+            err.style.display = 'block';
+            err.textContent   = '⚠ يجب إرفاق ملف أو كتابة إجابة نصية أو إضافة رابط';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+</script>

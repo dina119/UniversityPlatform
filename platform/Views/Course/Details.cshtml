@@ -1,0 +1,135 @@
+@model platform.Models.Course
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="details-wrapper" dir="rtl">
+
+    <a asp-action="Index" class="back-link">← العودة إلى قائمة المواد</a>
+
+    <!-- Header -->
+    <div class="course-header">
+        <div>
+            <h1 class="course-header__title">@Model.Title</h1>
+            <p class="course-header__teacher">
+                أستاذ المادة: <strong>@(Model.Teacher?.FullName ?? "—")</strong>
+            </p>
+        </div>
+        <div class="join-code-box">
+            <span class="join-code-label">كود الانضمام</span>
+            <code class="join-code-value">@Model.JoinCode</code>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-box">
+            <span class="stat-n">@Model.Enrollments.Count</span>
+            <span class="stat-l">طالب مسجّل</span>
+        </div>
+        <div class="stat-box">
+            <span class="stat-n">@Model.Contents.Count</span>
+            <span class="stat-l">ملف مرفوع</span>
+        </div>
+    </div>
+
+    <!-- Description -->
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <div class="section-card">
+            <h2 class="section-card__title">وصف المادة</h2>
+            <p class="section-card__text">@Model.Description</p>
+        </div>
+    }
+
+    <!-- Files -->
+    <div class="section-card">
+        <h2 class="section-card__title">
+            المحتوى التعليمي
+            <span class="badge">@Model.Contents.Count</span>
+        </h2>
+        @if (!Model.Contents.Any())
+        {
+            <p class="no-content">لا يوجد محتوى مرفوع حتى الآن.</p>
+        }
+        else
+        {
+            <ul class="content-list">
+                @foreach (var item in Model.Contents.OrderByDescending(c => c.UploadedAt))
+                {
+                    <li class="content-item">
+                        <span class="file-icon">📄</span>
+                        <div class="content-item__info">
+                            <span class="content-item__name">@item.Title</span>
+                            <span class="content-item__meta">@item.FileType · @item.UploadedAt.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        <a href="#" class="btn-download">تحميل</a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+<style>
+    body { background: #F1F5F9; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+    .details-wrapper { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    .back-link { color: #2563EB; text-decoration: none; font-size: .9rem; display: inline-block; margin-bottom: 1.5rem; }
+    .back-link:hover { text-decoration: underline; }
+
+    .course-header {
+        background: linear-gradient(135deg, #2563EB, #7C3AED);
+        border-radius: 16px; padding: 1.75rem 2rem; color: white;
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 1.25rem; gap: 1rem; flex-wrap: wrap;
+    }
+    .course-header__title { font-size: 1.6rem; font-weight: 700; margin: 0 0 .3rem; }
+    .course-header__teacher { margin: 0; opacity: .85; }
+
+    .join-code-box { text-align: center; }
+    .join-code-label { display: block; font-size: .75rem; opacity: .75; margin-bottom: .3rem; }
+    .join-code-value {
+        background: rgba(255,255,255,.2); padding: .4rem 1rem;
+        border-radius: 8px; font-family: monospace; font-size: 1.1rem;
+        letter-spacing: 2px; color: white;
+    }
+
+    .stats-row { display: flex; gap: 1rem; margin-bottom: 1.25rem; }
+    .stat-box {
+        flex: 1; background: #fff; border-radius: 12px;
+        padding: 1rem 1.5rem; text-align: center;
+        box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .stat-n { display: block; font-size: 1.75rem; font-weight: 700; color: #2563EB; }
+    .stat-l { color: #64748B; font-size: .9rem; }
+
+    .section-card {
+        background: #fff; border-radius: 14px;
+        padding: 1.5rem; box-shadow: 0 1px 6px rgba(0,0,0,.08); margin-bottom: 1.25rem;
+    }
+    .section-card__title {
+        font-size: 1.05rem; font-weight: 700; color: #0F172A;
+        margin: 0 0 1rem; display: flex; align-items: center; gap: .5rem;
+    }
+    .section-card__text { color: #475569; line-height: 1.7; margin: 0; }
+    .badge { background: #DBEAFE; color: #2563EB; padding: .15rem .55rem; border-radius: 99px; font-size: .8rem; }
+
+    .content-list { list-style: none; padding: 0; margin: 0; }
+    .content-item {
+        display: flex; align-items: center; gap: 1rem;
+        padding: .8rem 0; border-bottom: 1px solid #F1F5F9;
+    }
+    .content-item:last-child { border-bottom: none; }
+    .file-icon { font-size: 1.5rem; }
+    .content-item__info { flex: 1; }
+    .content-item__name { display: block; font-weight: 600; color: #1E293B; }
+    .content-item__meta { font-size: .8rem; color: #94A3B8; }
+    .btn-download {
+        background: #EFF6FF; color: #2563EB; padding: .35rem .9rem;
+        border-radius: 8px; text-decoration: none; font-size: .85rem; font-weight: 600;
+    }
+    .btn-download:hover { background: #DBEAFE; }
+    .no-content { text-align: center; color: #94A3B8; padding: 2rem 0; margin: 0; }
+</style>

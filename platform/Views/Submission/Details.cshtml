@@ -1,0 +1,265 @@
+@model platform.ViewModels.SubmissionDetailsViewModel
+@using platform.Enums
+@using static platform.Enums.Assignmentenums
+@{
+    ViewData["Title"] = "تفاصيل التسليم";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool isGraded = Model.Status == SubmissionStatus.Graded;
+    int gradePct  = Model.MaxGrade > 0 && Model.Grade.HasValue
+        ? (Model.Grade.Value * 100 / Model.MaxGrade) : 0;
+}
+
+<div class="page-wrap" dir="rtl">
+
+    <div class="page-header">
+        <h1 class="page-title">@Model.AssignmentTitle</h1>
+        <p class="page-sub">تفاصيل تسليمك</p>
+    </div>
+
+    <!-- Status Banner -->
+    <div class="status-banner @(isGraded ? "banner-graded" : "banner-submitted")">
+        <div class="banner-icon">
+            @if (isGraded)
+            {
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+            }
+            else
+            {
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                </svg>
+            }
+        </div>
+        <div>
+            <div class="banner-title">@(isGraded ? "تم تصحيح الواجب" : "في انتظار التصحيح")</div>
+            <div class="banner-sub">
+                @if (isGraded)
+                {
+                    <text>تم التصحيح في @Model.GradedAt?.ToString("dd/MM/yyyy")</text>
+                }
+                else
+                {
+                    <text>سُلِّم في @Model.SubmittedAt.ToString("dd/MM/yyyy hh:mm tt")</text>
+                }
+                @if (Model.IsLate)
+                {
+                    <span class="late-chip">تسليم متأخر</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="details-grid">
+
+        <!-- Submission Content -->
+        <div class="details-card">
+            <h3 class="card-title">إجابتك</h3>
+
+            @if (!string.IsNullOrEmpty(Model.TextAnswer))
+            {
+                <div class="content-section">
+                    <div class="content-label">الإجابة النصية</div>
+                    <div class="text-answer">@Model.TextAnswer</div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.FilePath))
+            {
+                <div class="content-section">
+                    <div class="content-label">الملف المرفوع</div>
+                    <a href="@Model.FilePath" target="_blank" class="file-link">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        تحميل الملف
+                    </a>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.Link))
+            {
+                <div class="content-section">
+                    <div class="content-label">الرابط</div>
+                    <a href="@Model.Link" target="_blank" class="link-text">@Model.Link</a>
+                </div>
+            }
+
+            <div class="submission-meta">
+                <div class="meta-row">
+                    <span class="meta-key">تاريخ التسليم</span>
+                    <span class="meta-val">@Model.SubmittedAt.ToString("dd/MM/yyyy hh:mm tt")</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-key">موعد التسليم</span>
+                    <span class="meta-val">@Model.DueDate.ToString("dd/MM/yyyy hh:mm tt")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade & Feedback -->
+        <div class="grade-card">
+            @if (isGraded)
+            {
+                <h3 class="card-title">النتيجة</h3>
+
+                <!-- Circular grade -->
+                <div class="grade-circle-wrap">
+                    <svg width="140" height="140" viewBox="0 0 140 140">
+                        <circle cx="70" cy="70" r="58" fill="none" stroke="#F1F5F9" stroke-width="10"/>
+                        <circle cx="70" cy="70" r="58" fill="none"
+                                stroke="@(gradePct >= 60 ? "#0CA678" : gradePct >= 40 ? "#F59E0B" : "#EF4444")"
+                                stroke-width="10"
+                                stroke-linecap="round"
+                                stroke-dasharray="@(364.4)"
+                                stroke-dashoffset="@(364.4 - (364.4 * gradePct / 100))"
+                                transform="rotate(-90 70 70)"
+                                style="transition: stroke-dashoffset 1s ease;" />
+                    </svg>
+                    <div class="grade-circle-text">
+                        <span class="grade-number">@Model.Grade</span>
+                        <span class="grade-out">/ @Model.MaxGrade</span>
+                    </div>
+                </div>
+
+                <div class="grade-bar-wrap">
+                    <div class="grade-bar-labels">
+                        <span>الدرجة</span>
+                        <span>@gradePct%</span>
+                    </div>
+                    <div class="grade-bar-track">
+                        <div class="grade-bar-fill @(gradePct >= 60 ? "fill-green" : gradePct >= 40 ? "fill-yellow" : "fill-red")"
+                             style="width:@gradePct%;"></div>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.Feedback))
+                {
+                    <div class="feedback-box">
+                        <div class="feedback-label">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            </svg>
+                            ملاحظات الأستاذ
+                        </div>
+                        <p class="feedback-text">@Model.Feedback</p>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="pending-state">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="1.2">
+                        <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+                    </svg>
+                    <p class="pending-title">في انتظار التصحيح</p>
+                    <p class="pending-sub">سيظهر هنا تقييم الأستاذ عند الانتهاء من التصحيح</p>
+                </div>
+            }
+        </div>
+
+    </div>
+
+    <div class="back-row">
+        <button onclick="history.back()" class="btn-back">← العودة</button>
+    </div>
+</div>
+
+<style>
+    .page-wrap { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+
+    .page-header { margin-bottom: 20px; }
+    .page-title { font-size: 22px; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+    .page-sub   { font-size: 14px; color: #64748B; }
+
+    .status-banner {
+        display: flex; align-items: center; gap: 14px;
+        padding: 16px 20px; border-radius: 12px;
+        margin-bottom: 24px;
+    }
+    .banner-submitted { background: #FFFBEB; border: 1px solid #FDE68A; }
+    .banner-graded    { background: #ECFDF3; border: 1px solid #ABEFC6; }
+
+    .banner-icon {
+        width: 44px; height: 44px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+    }
+    .banner-submitted .banner-icon { background: #FEF3C7; color: #D97706; }
+    .banner-graded    .banner-icon { background: #D1FAE5; color: #027A48; }
+
+    .banner-title { font-size: 15px; font-weight: 700; }
+    .banner-submitted .banner-title { color: #D97706; }
+    .banner-graded    .banner-title { color: #027A48; }
+
+    .banner-sub { font-size: 13px; color: #64748B; margin-top: 2px; display: flex; align-items: center; gap: 8px; }
+    .late-chip { padding: 2px 8px; border-radius: 99px; background: #FEF2F2; color: #DC2626; font-size: 11px; font-weight: 600; }
+
+    .details-grid { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; margin-bottom: 20px; }
+
+    .details-card, .grade-card {
+        background: #fff; border: 1px solid #E2E8F0;
+        border-radius: 14px; padding: 22px;
+    }
+
+    .card-title { font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid #F1F5F9; }
+
+    .content-section { margin-bottom: 18px; }
+    .content-label { font-size: 11px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+
+    .text-answer { font-size: 14px; color: #334155; line-height: 1.75; background: #F8FAFC; border-radius: 8px; padding: 14px; white-space: pre-wrap; }
+
+    .file-link {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 8px 16px; border: 1px solid #BFDBFE;
+        border-radius: 8px; color: #2563EB; font-size: 13px; font-weight: 600;
+        text-decoration: none; transition: background .15s;
+    }
+    .file-link:hover { background: #EFF6FF; color: #2563EB; }
+
+    .link-text { font-size: 13px; color: #3B82F6; word-break: break-all; text-decoration: none; }
+    .link-text:hover { text-decoration: underline; }
+
+    .submission-meta { border-top: 1px solid #F1F5F9; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .meta-key { color: #94A3B8; }
+    .meta-val { color: #334155; font-weight: 500; }
+
+    /* Grade Circle */
+    .grade-circle-wrap { position: relative; display: flex; justify-content: center; margin-bottom: 16px; }
+    .grade-circle-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+    .grade-number { display: block; font-size: 32px; font-weight: 900; color: #0F172A; line-height: 1; }
+    .grade-out    { display: block; font-size: 13px; color: #94A3B8; }
+
+    .grade-bar-wrap { margin-bottom: 18px; }
+    .grade-bar-labels { display: flex; justify-content: space-between; font-size: 12px; color: #64748B; margin-bottom: 6px; }
+    .grade-bar-track  { height: 6px; background: #F1F5F9; border-radius: 99px; overflow: hidden; }
+    .grade-bar-fill   { height: 100%; border-radius: 99px; transition: width 1s ease; }
+    .fill-green  { background: #0CA678; }
+    .fill-yellow { background: #F59E0B; }
+    .fill-red    { background: #EF4444; }
+
+    .feedback-box { background: #F8FAFC; border-radius: 10px; padding: 14px; }
+    .feedback-label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #64748B; margin-bottom: 8px; text-transform: uppercase; }
+    .feedback-text { font-size: 14px; color: #334155; line-height: 1.7; margin: 0; }
+
+    .pending-state { text-align: center; padding: 24px 10px; }
+    .pending-title { font-size: 14px; font-weight: 600; color: #94A3B8; margin-top: 12px; margin-bottom: 6px; }
+    .pending-sub   { font-size: 12px; color: #CBD5E1; line-height: 1.6; }
+
+    .back-row { display: flex; justify-content: flex-start; }
+    .btn-back {
+        padding: 10px 22px; border: 1.5px solid #E2E8F0;
+        border-radius: 8px; font-size: 14px; font-weight: 600;
+        color: #64748B; background: #fff; cursor: pointer;
+        font-family: 'Cairo', sans-serif;
+        transition: background .15s;
+    }
+    .btn-back:hover { background: #F8FAFC; }
+
+    @@media (max-width: 680px) { .details-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,508 @@
+@model platform.ViewModels.CreateAssignmentViewModel
+@{
+    ViewData["Title"] = "إنشاء واجب جديد";
+    Layout = "~/Views/Shared/_TeacherLayout.cshtml";
+}
+
+<div class="form-page-wrap" dir="rtl">
+
+    <div class="form-header">
+        <a asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn-back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            العودة لقائمة الواجبات
+        </a>
+        <h1 class="page-title">إنشاء واجب جديد</h1>
+        <p class="page-sub">المادة: <span style="font-weight:700; color:#335495;">@Model.CourseName</span></p>
+    </div>
+
+    <div class="form-card">
+        <form asp-action="Create" method="post" enctype="multipart/form-data" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="CourseId" />
+            <input type="hidden" asp-for="CourseName" />
+
+            <div asp-validation-summary="ModelOnly" class="alert-error"></div>
+
+            <div class="field">
+                <label asp-for="Title" class="field-label">
+                    عنوان الواجب <span class="req">*</span>
+                </label>
+                <div class="input-wrap">
+                    <span class="input-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                    </span>
+                    <input asp-for="Title" class="field-input" placeholder="مثال: التكليف الأول - برمجة الويب" />
+                </div>
+                <span asp-validation-for="Title" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Description" class="field-label">
+                    الوصف والتعليمات <span class="req">*</span>
+                </label>
+                <textarea asp-for="Description" class="field-input field-textarea"
+                          rows="5" placeholder="اكتب تعليمات الواجب، الخطوات المطلوبة، ومعايير التقييم بالتفصيل..."></textarea>
+                <span asp-validation-for="Description" class="field-error"></span>
+            </div>
+
+            <div class="fields-row">
+                <div class="field">
+                    <label asp-for="Type" class="field-label">نوع الواجب <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <span class="input-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                            </svg>
+                        </span>
+                        <select asp-for="Type" class="field-select"
+                                asp-items="Html.GetEnumSelectList<platform.Enums.Assignmentenums.AssignmentType>()">
+                        </select>
+                    </div>
+                    <span asp-validation-for="Type" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="MaxGrade" class="field-label">الدرجة القصوى <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <span class="input-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="8" r="6" />
+                                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+                            </svg>
+                        </span>
+                        <input asp-for="MaxGrade" class="field-input" type="number" min="1" max="100" />
+                    </div>
+                    <span asp-validation-for="MaxGrade" class="field-error"></span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label asp-for="DueDate" class="field-label">تاريخ ووقت التسليم <span class="req">*</span></label>
+                <div class="input-wrap">
+                    <span class="input-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg>
+                    </span>
+                    <input asp-for="DueDate" class="field-input" type="datetime-local" />
+                </div>
+                <span asp-validation-for="DueDate" class="field-error"></span>
+            </div>
+
+            <div class="field" style="margin-top: 30px;">
+                <label asp-for="AttachedFile" class="field-label">ملف مرفق للواجب (اختياري)</label>
+                <div class="file-drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                    <input asp-for="AttachedFile" type="file" id="fileInput"
+                           accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                           class="file-input-hidden" onchange="showFileName(this)" onclick="event.stopPropagation()" />
+
+                    <div class="drop-content" id="dropContent">
+                        <div class="icon-circle">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#335495" stroke-width="1.5">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="17 8 12 3 7 8" />
+                                <line x1="12" y1="3" x2="12" y2="15" />
+                            </svg>
+                        </div>
+                        <p class="drop-text">اضغط هنا لاختيار ملف، أو قم بسحبه وإفلاته</p>
+                        <p class="drop-hint">يدعم صيغ PDF, Word, وصور — الحد الأقصى للحجم 10MB</p>
+                    </div>
+
+                    <div class="file-chosen" id="fileChosen" style="display:none;" onclick="event.stopPropagation()">
+                        <div class="file-info-flex">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0CA678" stroke-width="2"><polyline points="20 6 9 17 4 12" /></svg>
+                            <span id="fileChosenName" class="file-name"></span>
+                        </div>
+                        <button type="button" onclick="clearFile(event)" class="btn-clear-file">حذف الملف</button>
+                    </div>
+                </div>
+                <span asp-validation-for="AttachedFile" class="field-error"></span>
+            </div>
+
+            <div class="form-footer">
+                <a asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn-cancel">إلغاء الرجوع</a>
+                <button type="submit" class="btn-submit">
+                    إنشاء الواجب
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* ── التوسيع وتحسين الهيكل ── */
+    .form-page-wrap {
+        max-width: 850px; /* تم توسيع الفورم ليكون مريح للعين */
+        margin: 0 auto;
+        padding: 40px 24px;
+    }
+
+    /* ── الهيدر والرجوع ── */
+    .form-header {
+        margin-bottom: 30px;
+        text-align: right;
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #64748B;
+        text-decoration: none;
+        margin-bottom: 15px;
+        transition: color 0.2s;
+    }
+
+        .btn-back:hover {
+            color: #335495;
+        }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 800;
+        color: #1E293B;
+        margin-bottom: 8px;
+    }
+
+    .page-sub {
+        font-size: 16px;
+        color: #64748B;
+        margin: 0;
+    }
+
+    /* ── الكارت الأساسي ── */
+    .form-card {
+        background: #fff;
+        border: 1px solid #E2E8F0;
+        border-radius: 20px;
+        padding: 40px; /* تم تكبير المسافات الداخلية */
+        box-shadow: 0 10px 30px rgba(0,0,0,.03);
+    }
+
+    .alert-error {
+        background: #FEF2F2;
+        border: 1px solid #FECACA;
+        border-radius: 10px;
+        padding: 14px;
+        color: #DC2626;
+        font-size: 14px;
+        margin-bottom: 24px;
+    }
+
+    /* ── الحقول والإدخالات ── */
+    .field {
+        margin-bottom: 24px;
+    }
+
+    .field-label {
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
+        color: #1E293B;
+        margin-bottom: 10px;
+    }
+
+    .req {
+        color: #EF4444;
+        margin-right: 2px;
+    }
+
+    .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-icon {
+        position: absolute;
+        right: 16px;
+        color: #94A3B8;
+        pointer-events: none;
+        display: flex;
+    }
+
+    .input-wrap:focus-within .input-icon {
+        color: #335495;
+    }
+
+    .field-input {
+        width: 100%;
+        padding: 14px 46px 14px 16px; /* تكبير المسافات داخل الحقل */
+        background: #F8FAFC;
+        border: 2px solid #E2E8F0;
+        border-radius: 12px;
+        font-size: 15px;
+        font-family: 'Cairo', sans-serif;
+        color: #0F172A;
+        direction: rtl;
+        outline: none;
+        transition: all 0.2s;
+    }
+
+        .field-input:focus {
+            border-color: #335495;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(51, 84, 149,.1);
+        }
+
+        .field-input::placeholder {
+            color: #94A3B8;
+        }
+
+    .field-textarea {
+        padding: 16px;
+        resize: vertical;
+        min-height: 120px;
+        line-height: 1.6;
+    }
+
+    .field-select {
+        width: 100%;
+        padding: 14px 46px 14px 40px;
+        background: #F8FAFC;
+        border: 2px solid #E2E8F0;
+        border-radius: 12px;
+        font-size: 15px;
+        font-family: 'Cairo', sans-serif;
+        color: #0F172A;
+        direction: rtl;
+        outline: none;
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: left 16px center;
+        transition: all 0.2s;
+    }
+
+        .field-select:focus {
+            border-color: #335495;
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(51, 84, 149,.1);
+        }
+
+    .fields-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+
+    .field-error {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #EF4444;
+        margin-top: 6px;
+    }
+
+    /* ── منطقة رفع الملفات (Drop Zone) ── */
+    .file-drop-zone {
+        border: 2px dashed #CBD5E1;
+        border-radius: 16px;
+        background: #FAFAFA;
+        cursor: pointer; /* المؤشر يوضح إمكانية الضغط */
+        transition: all 0.2s;
+        overflow: hidden;
+        position: relative;
+    }
+
+        .file-drop-zone:hover {
+            border-color: #335495;
+            background: #F0F4FF;
+        }
+
+    .drop-content {
+        padding: 40px 20px;
+        text-align: center;
+    }
+
+    .icon-circle {
+        width: 64px;
+        height: 64px;
+        background: #E2E8F0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        transition: background 0.2s;
+    }
+
+    .file-drop-zone:hover .icon-circle {
+        background: #DBEAFE;
+    }
+
+    .file-input-hidden {
+        display: none;
+    }
+
+    .drop-text {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1E293B;
+        margin: 0 0 8px 0;
+    }
+
+    .drop-hint {
+        font-size: 14px;
+        color: #64748B;
+        margin: 0;
+    }
+
+    .file-chosen {
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #F8FAFC;
+    }
+
+    .file-info-flex {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .file-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0F172A;
+    }
+
+    .btn-clear-file {
+        background: #FEE2E2;
+        border: none;
+        color: #DC2626;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 8px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.2s;
+        font-family: inherit;
+    }
+
+        .btn-clear-file:hover {
+            background: #FECACA;
+        }
+
+    /* ── أزرار الحفظ والإلغاء ── */
+    .form-footer {
+        display: flex;
+        gap: 16px;
+        justify-content: flex-end;
+        margin-top: 20px;
+        padding-top: 30px;
+        border-top: 1px solid #E2E8F0;
+    }
+
+    .btn-cancel {
+        padding: 12px 28px;
+        background: #fff;
+        border: 2px solid #E2E8F0;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #475569;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+        .btn-cancel:hover {
+            background: #F1F5F9;
+            border-color: #CBD5E1;
+            color: #1E293B;
+        }
+
+    .btn-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 32px;
+        background: #335495;
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 700;
+        font-family: 'Cairo', sans-serif;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(51, 84, 149, 0.25);
+        transition: all 0.2s;
+    }
+
+        .btn-submit:hover {
+            background: #1e3a8a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(51, 84, 149, 0.35);
+        }
+
+    /* ── التجاوب مع الموبايل ── */
+    @@media (max-width: 640px) {
+        .form-page-wrap {
+            padding: 20px 15px;
+        }
+
+        .form-card {
+            padding: 24px 20px;
+        }
+
+        .fields-row {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .form-footer {
+            flex-direction: column-reverse;
+        }
+
+        .btn-cancel, .btn-submit {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<script>
+    function showFileName(input) {
+        if (input.files && input.files[0]) {
+            document.getElementById('dropContent').style.display = 'none';
+            document.getElementById('fileChosen').style.display  = 'flex';
+            document.getElementById('fileChosenName').textContent = input.files[0].name;
+        }
+    }
+
+    function clearFile(event) {
+        // منع الـ click من الانتقال للـ dropZone وإعادة فتح نافذة اختيار الملفات
+        event.stopPropagation();
+
+        document.getElementById('fileInput').value = '';
+        document.getElementById('dropContent').style.display = 'block';
+        document.getElementById('fileChosen').style.display  = 'none';
+    }
+
+    // تعيين أقل وقت مسموح به ليكون الوقت الحالي
+    document.addEventListener('DOMContentLoaded', function () {
+        var el = document.querySelector('input[type="datetime-local"]');
+        if (el && !el.value) {
+            var now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            el.min = now.toISOString().slice(0, 16);
+        }
+    });
+</script>

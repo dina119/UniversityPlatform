@@ -1,0 +1,515 @@
+@model LMS.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - نظام إدارة المحتوى التعليمي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --blue-50: #EFF6FF;
+            --blue-100: #DBEAFE;
+            --blue-200: #BFDBFE;
+            --blue-400: #60A5FA;
+            --blue-500: #3B82F6;
+            --blue-600: #335495;
+            --blue-700: #335495;
+            --blue-800: #1E40AF;
+            --slate-50: #F8FAFC;
+            --slate-100: #F1F5F9;
+            --slate-200: #E2E8F0;
+            --slate-400: #94A3B8;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-900: #0F172A;
+            --white: #FFFFFF;
+            --danger: #EF4444;
+            --danger-bg: #FEF2F2;
+            --danger-border: #FECACA;
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+            --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --shadow-btn: 0 4px 14px rgba(37,99,235,.38);
+            --transition: .22s cubic-bezier(.4,0,.2,1);
+        }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+            background:#FFFFFF;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 40px 80px -15px rgba(29, 78, 216, 0.2), /* ظل أزرق عميق */
+            0 20px 40px -20px rgba(0, 0, 0, 0.3);
+        }
+
+            /* ── Background decoration ── */
+            body::before, body::after {
+                content: '';
+                position: fixed;
+                border-radius: 50%;
+                pointer-events: none;
+                filter: blur(70px);
+            }
+
+            body::before {
+                width: 500px;
+                height: 500px;
+                top: -140px;
+                right: -120px;
+            }
+
+            body::after {
+                width: 380px;
+                height: 380px;
+                bottom: -100px;
+                left: -80px;
+            }
+
+        /* ── Card ── */
+        .auth-wrap {
+            width: 100%;
+            max-width: 460px;
+            position: relative;
+            z-index: 2;
+            animation: cardIn .55s cubic-bezier(.22,1,.36,1) both;
+        }
+     
+
+        .auth-card {
+            background: #ffffff; /* جعلت اللون أبيض صريح لزيادة التباين */
+            border-radius: var(--radius-xl);
+            /* ظل قوي جداً ومتعدد الطبقات ليظهر بوضوح فوق الخلفية البيضاء */
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.25), 0 18px 36px -18px rgba(0, 0, 0, 0.3), 0 -2px 10px rgba(0, 0, 0, 0.02); /* ظل خفيف من الأعلى لتعريف الحواف */
+            /* أضفت إطاراً خفيفاً جداً ليفصل البطاقة عن الخلفية */
+            border: 1px solid #d1d9e6;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* ── Header ── */
+        .auth-header {
+            background: linear-gradient(135deg, var(--blue-600) 0%, var(--blue-700) 100%);
+            padding: 36px 40px 28px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .auth-header::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+               
+            }
+
+            .auth-header::after {
+                content: '';
+                position: absolute;
+                bottom: -1px;
+                left: 0;
+                right: 0;
+                height: 24px;
+                background: rgba(255,255,255,.92);
+                border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            }
+
+        .logo-circle {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,.18);
+            border: 2px solid rgba(255,255,255,.35);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 30px;
+            backdrop-filter: blur(8px);
+            position: relative;
+            z-index: 1;
+            transition: transform var(--transition), box-shadow var(--transition);
+        }
+
+            .logo-circle:hover {
+                transform: translateY(-3px) scale(1.05);
+                box-shadow: 0 12px 28px rgba(0,0,0,.2);
+            }
+
+        .auth-header h1 {
+            color: var(--white);
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+            letter-spacing: -.2px;
+        }
+
+        .auth-header p {
+            color: rgba(255,255,255,.82);
+            font-size: 14px;
+            font-weight: 400;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── Body ── */
+        .auth-body {
+            padding: 32px 40px 36px;
+        }
+
+        /* ── Validation summary ── */
+        .validation-error {
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            color: var(--danger);
+            font-size: 13px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+            .validation-error::before {
+                content: '⚠';
+                flex-shrink: 0;
+                margin-top: 1px;
+            }
+
+        /* ── Field ── */
+        .field {
+            margin-bottom: 20px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--slate-700);
+            margin-bottom: 8px;
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 14px;
+            font-size: 17px;
+            color: var(--slate-400);
+            pointer-events: none;
+            transition: color var(--transition);
+            line-height: 1;
+        }
+
+        .input-wrap:focus-within .input-icon {
+            color: var(--blue-500);
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 13px 46px 13px 16px;
+            background: var(--slate-50);
+            border: 1.5px solid var(--slate-200);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-family: 'Cairo', sans-serif;
+            color: var(--slate-900);
+            direction: ltr;
+            text-align: right;
+            outline: none;
+            transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+            appearance: none;
+        }
+
+            .field-input::placeholder {
+                color: var(--slate-400);
+                font-family: 'Cairo', sans-serif;
+                direction: rtl;
+                text-align: right;
+            }
+
+            .field-input:focus {
+                border-color: var(--blue-500);
+                background: var(--white);
+                box-shadow: 0 0 0 4px rgba(59,130,246,.1);
+            }
+
+            .field-input.is-invalid {
+                border-color: var(--danger);
+            }
+
+                .field-input.is-invalid:focus {
+                    box-shadow: 0 0 0 4px rgba(239,68,68,.1);
+                }
+
+        .field-error {
+            display: block;
+            font-size: 12px;
+            color: var(--danger);
+            margin-top: 6px;
+            padding-right: 4px;
+        }
+
+        /* Password toggle */
+        .pass-toggle {
+            position: absolute;
+            left: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--slate-400);
+            padding: 4px 6px;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: color var(--transition), background var(--transition);
+            line-height: 1;
+        }
+
+            .pass-toggle:hover {
+                color: var(--blue-500);
+                background: var(--blue-50);
+            }
+
+        /* ── Remember / Forgot row ── */
+        .check-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .check-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--slate-600);
+            user-select: none;
+        }
+
+        .check-input {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--blue-600);
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            font-size: 13px;
+            color: var(--blue-600);
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px solid transparent;
+            transition: color var(--transition), border-color var(--transition);
+        }
+
+            .forgot-link:hover {
+                color: var(--blue-800);
+                border-color: var(--blue-800);
+            }
+
+        /* ── Submit button ── */
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--blue-600) 0%, var(--blue-700) 100%);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            box-shadow: var(--shadow-btn);
+            transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: .3px;
+        }
+
+            .btn-submit::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(135deg, rgba(255,255,255,.15) 0%, transparent 60%);
+            }
+
+            .btn-submit:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 24px rgba(37,99,235,.45);
+            }
+
+            .btn-submit:active {
+                transform: translateY(0);
+                box-shadow: var(--shadow-btn);
+            }
+
+        /* ── Divider ── */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0 20px;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: var(--slate-200);
+        }
+
+        .divider-text {
+            font-size: 12px;
+            color: var(--slate-400);
+            white-space: nowrap;
+        }
+
+        /* ── Footer link ── */
+        .auth-footer {
+            text-align: center;
+            font-size: 14px;
+            color: var(--slate-600);
+        }
+
+            .auth-footer a {
+                color: var(--blue-600);
+                font-weight: 700;
+                text-decoration: none;
+                border-bottom: 1px solid transparent;
+                transition: color var(--transition), border-color var(--transition);
+            }
+
+                .auth-footer a:hover {
+                    color: var(--blue-800);
+                    border-color: var(--blue-800);
+                }
+
+        /* ── Responsive ── */
+    </style>
+</head>
+<body>
+
+    <div class="auth-wrap">
+        <div class="auth-card">
+
+            <!-- Header -->
+            <div class="auth-header">
+            
+                <h1>سجّل دخولك للمتابعة</h1>
+             
+            </div>
+
+            <!-- Body -->
+            <div class="auth-body">
+
+                <form asp-action="Login" method="post" novalidate>
+                    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+                    <!-- Validation summary -->
+                    <div asp-validation-summary="ModelOnly" class="validation-error" role="alert"></div>
+
+                    <!-- Email -->
+                    <div class="field">
+                        <label asp-for="Email" class="field-label">البريد الإلكتروني</label>
+                        <div class="input-wrap">
+                            <span class="input-icon">✉</span>
+                            <input asp-for="Email" class="field-input" type="email"
+                                   placeholder="example@university.edu" autofocus autocomplete="email" />
+                        </div>
+                        <span asp-validation-for="Email" class="field-error"></span>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="field">
+                        <label asp-for="Password" class="field-label">كلمة المرور</label>
+                        <div class="input-wrap">
+                            <span class="input-icon">🔒</span>
+                            <input asp-for="Password" class="field-input" type="password"
+                                   id="passField" placeholder="أدخل كلمة المرور" autocomplete="current-password" />
+                            <button type="button" class="pass-toggle" onclick="togglePass()" id="passToggle" title="إظهار/إخفاء">
+                                👁
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="field-error"></span>
+                    </div>
+
+                    <!-- Remember / Forgot -->
+                    <div class="check-row">
+                        <label class="check-label">
+                            <input asp-for="RememberMe" class="check-input" type="checkbox" />
+                            تذكرني
+                        </label>
+                        <a asp-action="ForgotPassword" asp-controller="Account" class="forgot-link">
+                            نسيت كلمة المرور؟
+                        </a>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="btn-submit">تسجيل الدخول</button>
+                </form>
+
+                <div class="divider">
+                    <div class="divider-line"></div>
+                    <span class="divider-text">أو</span>
+                    <div class="divider-line"></div>
+                </div>
+
+                <p class="auth-footer">
+                    ليس لديك حساب؟
+                    <a asp-action="Register" asp-controller="Account">أنشئ حساباً الآن</a>
+                </p>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        function togglePass() {
+            var f = document.getElementById('passField');
+            var b = document.getElementById('passToggle');
+            if (f.type === 'password') { f.type = 'text';     b.textContent = '🙈'; }
+            else                        { f.type = 'password'; b.textContent = '👁';  }
+        }
+        // Add is-invalid class on blur if field has error span content
+        document.querySelectorAll('.field-input').forEach(function(inp) {
+            inp.addEventListener('blur', function() {
+                var err = inp.closest('.field')?.querySelector('.field-error');
+                if (err && err.textContent.trim()) inp.classList.add('is-invalid');
+                else inp.classList.remove('is-invalid');
+            });
+        });
+    </script>
+</body>
+</html>
