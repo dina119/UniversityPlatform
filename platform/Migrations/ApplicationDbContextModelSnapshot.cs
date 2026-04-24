@@ -167,6 +167,9 @@ namespace platform.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("DepartmentId")
                         .HasColumnType("int");
 
@@ -180,6 +183,9 @@ namespace platform.Migrations
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -277,7 +283,7 @@ namespace platform.Migrations
 
                     b.HasIndex("TeacherId");
 
-                    b.ToTable("Assignments", (string)null);
+                    b.ToTable("Assignments");
                 });
 
             modelBuilder.Entity("platform.Models.AssignmentSubmission", b =>
@@ -326,7 +332,7 @@ namespace platform.Migrations
                     b.HasIndex("AssignmentId", "StudentId")
                         .IsUnique();
 
-                    b.ToTable("AssignmentSubmissions", (string)null);
+                    b.ToTable("AssignmentSubmissions");
                 });
 
             modelBuilder.Entity("platform.Models.Course", b =>
@@ -372,7 +378,7 @@ namespace platform.Migrations
 
                     b.HasIndex("TeacherId");
 
-                    b.ToTable("Courses", (string)null);
+                    b.ToTable("Courses");
                 });
 
             modelBuilder.Entity("platform.Models.CourseContent", b =>
@@ -409,7 +415,7 @@ namespace platform.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.ToTable("CourseContents", (string)null);
+                    b.ToTable("CourseContents");
                 });
 
             modelBuilder.Entity("platform.Models.Department", b =>
@@ -426,7 +432,7 @@ namespace platform.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Departments", (string)null);
+                    b.ToTable("Departments");
                 });
 
             modelBuilder.Entity("platform.Models.Enrollment", b =>
@@ -454,7 +460,7 @@ namespace platform.Migrations
                     b.HasIndex("StudentId", "CourseId")
                         .IsUnique();
 
-                    b.ToTable("Enrollments", (string)null);
+                    b.ToTable("Enrollments");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

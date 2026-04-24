@@ -1,0 +1,523 @@
+@using platform.Models
+@model IEnumerable<ApplicationUser>
+
+@{
+    ViewData["Title"] = "طلبات التسجيل المعلقة";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - نظام إدارة المحتوى التعليمي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --blue-50:  #EFF6FF;
+            --blue-100: #DBEAFE;
+            --blue-400: #60A5FA;
+            --blue-500: #3B82F6;
+            --blue-600: #335495;
+            --blue-700: #254078;
+            --blue-800: #1E3A8A;
+            --slate-50:  #F8FAFC;
+            --slate-100: #F1F5F9;
+            --slate-200: #E2E8F0;
+            --slate-400: #94A3B8;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-900: #0F172A;
+            --white:     #FFFFFF;
+            --danger:    #EF4444;
+            --danger-bg: #FEF2F2;
+            --danger-border: #FECACA;
+            --success:   #16A34A;
+            --success-bg: #F0FDF4;
+            --success-border: #BBF7D0;
+            --warning:   #D97706;
+            --warning-bg: #FFFBEB;
+            --warning-border: #FDE68A;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --shadow-card: 0 4px 20px -4px rgba(37,99,235,.1);
+            --transition: .2s ease-in-out;
+        }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+            background: #F0F4F8;
+            min-height: 100vh;
+            color: var(--slate-900);
+        }
+
+        /* ── Top Bar ── */
+        .topbar {
+            background: var(--blue-700);
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,.15);
+        }
+
+        .topbar-title {
+            color: var(--white);
+            font-size: 18px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-nav a {
+            color: rgba(255,255,255,.85);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            transition: background var(--transition);
+        }
+
+        .topbar-nav a:hover {
+            background: rgba(255,255,255,.15);
+        }
+
+        /* ── Page wrapper ── */
+        .page-wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        /* ── Page header ── */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .page-heading {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--blue-700);
+        }
+
+        .badge-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        /* ── Alert boxes ── */
+        .alert {
+            padding: 12px 18px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-success {
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success);
+        }
+
+        .alert-error {
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: var(--danger);
+        }
+
+        /* ── Card ── */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--slate-200);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+
+        /* ── Table ── */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: var(--blue-700);
+            color: var(--white);
+        }
+
+        thead th {
+            padding: 14px 18px;
+            text-align: right;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--slate-100);
+            transition: background var(--transition);
+        }
+
+        tbody tr:last-child { border-bottom: none; }
+
+        tbody tr:hover { background: var(--blue-50); }
+
+        tbody td {
+            padding: 14px 18px;
+            font-size: 14px;
+            color: var(--slate-700);
+            vertical-align: middle;
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: var(--slate-900);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--blue-100);
+            color: var(--blue-700);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .dept-badge {
+            display: inline-block;
+            background: var(--slate-100);
+            color: var(--slate-600);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        .date-text {
+            font-size: 13px;
+            color: var(--slate-400);
+        }
+
+        /* ── Action buttons ── */
+        .action-cell {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-approve, .btn-reject {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .btn-approve {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid var(--success-border);
+        }
+
+        .btn-approve:hover {
+            background: var(--success);
+            color: var(--white);
+            transform: translateY(-1px);
+        }
+
+        .btn-reject {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid var(--danger-border);
+        }
+
+        .btn-reject:hover {
+            background: var(--danger);
+            color: var(--white);
+            transform: translateY(-1px);
+        }
+
+        /* ── Empty state ── */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon { font-size: 52px; margin-bottom: 16px; }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--slate-700);
+            margin-bottom: 8px;
+        }
+
+        .empty-sub {
+            font-size: 14px;
+            color: var(--slate-400);
+        }
+
+        /* ── Confirm modal ── */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,.45);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: 32px 36px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,.2);
+            animation: modalIn .25s ease both;
+        }
+
+        @@keyframes modalIn {
+            from { opacity: 0; transform: scale(.92); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-icon { font-size: 44px; margin-bottom: 12px; }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--slate-900);
+            margin-bottom: 8px;
+        }
+
+        .modal-sub {
+            font-size: 14px;
+            color: var(--slate-600);
+            margin-bottom: 24px;
+        }
+
+        .modal-actions { display: flex; gap: 12px; }
+
+        .modal-cancel {
+            flex: 1;
+            padding: 11px;
+            border: 1.5px solid var(--slate-200);
+            background: var(--white);
+            color: var(--slate-600);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .modal-cancel:hover { background: var(--slate-100); }
+
+        .modal-confirm {
+            flex: 1;
+            padding: 11px;
+            border: none;
+            background: var(--danger);
+            color: var(--white);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .modal-confirm:hover { background: #DC2626; }
+
+        @@media (max-width: 600px) {
+            .topbar { padding: 12px 16px; }
+            .page-wrap { padding: 20px 12px; }
+            thead th, tbody td { padding: 10px 12px; }
+            .action-cell { flex-direction: column; gap: 6px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <nav class="topbar">
+        <div class="topbar-title">🎓 لوحة تحكم المشرف</div>
+        <div class="topbar-nav">
+            <a asp-action="Dashboard" asp-controller="Admin">الرئيسية</a>
+            <a asp-action="Logout" asp-controller="Account">تسجيل الخروج</a>
+        </div>
+    </nav>
+
+    <div class="page-wrap">
+
+        <!-- Alerts -->
+        @if (TempData["Success"] is string success)
+        {
+            <div class="alert alert-success">✅ @success</div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-error">⚠ @error</div>
+        }
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-heading">طلبات التسجيل المعلقة</h1>
+            @if (Model.Any())
+            {
+                <span class="badge-count">⏳ @Model.Count() طلب معلق</span>
+            }
+        </div>
+
+        <div class="card">
+            @if (!Model.Any())
+            {
+                <div class="empty-state">
+                    <div class="empty-icon">✅</div>
+                    <p class="empty-title">لا توجد طلبات معلقة</p>
+                    <p class="empty-sub">جميع الطلبات تمت مراجعتها. سيظهر هنا أي طلب تسجيل جديد.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>الاسم الكامل</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>القسم</th>
+                                <th>تاريخ التسجيل</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ int row = 1; }
+                            @foreach (var teacher in Model)
+                            {
+                                <tr>
+                                    <td>@(row++)</td>
+                                    <td>
+                                        <div class="user-name">
+                                            <div class="avatar">@teacher.FullName.FirstOrDefault()</div>
+                                            @teacher.FullName
+                                        </div>
+                                    </td>
+                                    <td>@teacher.Email</td>
+                                    <td>
+                                        <span class="dept-badge">@(teacher.Department?.Name ?? "—")</span>
+                                    </td>
+                                    <td>
+                                        <span class="date-text">@teacher.CreatedAt.ToString("yyyy/MM/dd")</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-cell">
+                                            <!-- Approve -->
+                                            <form asp-action="Approve" asp-route-id="@teacher.Id" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn-approve">✅ موافقة</button>
+                                            </form>
+
+                                            <!-- Reject — triggers confirm modal -->
+                                            <button type="button" class="btn-reject"
+                                                    onclick="openRejectModal('@teacher.Id', '@teacher.FullName')">
+                                                ❌ رفض
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Reject Confirm Modal -->
+    <div class="modal-backdrop" id="rejectModal">
+        <div class="modal">
+            <div class="modal-icon">⚠</div>
+            <p class="modal-title">تأكيد رفض الطلب</p>
+            <p class="modal-sub" id="rejectModalSub">هل أنت متأكد من رفض وحذف هذا الحساب؟ لا يمكن التراجع عن هذا الإجراء.</p>
+            <div class="modal-actions">
+                <button class="modal-cancel" onclick="closeRejectModal()">إلغاء</button>
+                <form id="rejectForm" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="modal-confirm">تأكيد الرفض</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openRejectModal(userId, userName) {
+            document.getElementById('rejectModalSub').textContent =
+                'هل أنت متأكد من رفض وحذف حساب "' + userName + '"؟ لا يمكن التراجع عن هذا الإجراء.';
+            document.getElementById('rejectForm').action = '/Admin/Reject/' + userId;
+            document.getElementById('rejectModal').classList.add('open');
+        }
+
+        function closeRejectModal() {
+            document.getElementById('rejectModal').classList.remove('open');
+        }
+
+        // Close modal on backdrop click
+        document.getElementById('rejectModal').addEventListener('click', function (e) {
+            if (e.target === this) closeRejectModal();
+        });
+    </script>
+
+</body>
+</html>

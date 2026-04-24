@@ -76,16 +76,19 @@
             animation: cardIn .4s cubic-bezier(.22,1,.36,1) both;
         }
 
-        @@keyframes cardIn {
-            from {
-                opacity: 0;
-                transform: translateY(15px);
-            }
+       @@keyframes cardIn {
+            from
 
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
         }
 
         .auth-card {
@@ -219,15 +222,18 @@
             }
 
         @@keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateX(10px);
-            }
+            from
 
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
+        {
+            opacity: 0;
+            transform: translateX(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
         }
 
         /* ── Section title ── */
@@ -530,26 +536,29 @@
 
         /* Mobile tweaks */
         @@media (max-width: 480px) {
-            .auth-body {
-                padding: 15px 20px 20px;
-            }
+            .auth-body
 
-            .auth-header {
-                padding: 20px 20px 15px;
-            }
+        {
+            padding: 15px 20px 20px;
+        }
 
-            .steps-bar {
-                padding: 5px 15px;
-            }
+        .auth-header {
+            padding: 20px 20px 15px;
+        }
 
-            .btn-row {
-                flex-direction: column-reverse;
-                gap: 8px;
-            }
+        .steps-bar {
+            padding: 5px 15px;
+        }
 
-            .btn-back {
-                width: 100%;
-            }
+        .btn-row {
+            flex-direction: column-reverse;
+            gap: 8px;
+        }
+
+        .btn-back {
+            width: 100%;
+        }
+
         }
     </style>
 </head>
@@ -577,7 +586,7 @@
 
                 <form asp-action="Register" method="post" id="regForm" novalidate>
 
-                    <div asp-validation-summary="ModelOnly" class="validation-error" role="alert"></div>
+                    <div asp-validation-summary="ModelOnly" class="validation-error" role="alert" style="display: @(ViewData.ModelState.IsValid ? "none" : "flex")"></div>
 
                     <div class="step-panel active" id="step1">
 
@@ -625,11 +634,17 @@
                             </label>
                             <div class="input-wrap">
                                 <span class="input-icon">🏷</span>
-                                <select asp-for="Role" id="Role" class="field-select"
-                                        asp-items="@Html.GetEnumSelectList<UserRole>()">
+                                <select asp-for="Role" id="Role" class="field-select">
                                     <option value="">-- اختر الدور --</option>
+                                    <option value="@((int)UserRole.Student)">طالب</option>
+                                    <option value="@((int)UserRole.Teacher)">معلم</option>
                                 </select>
                             </div>
+
+                            <div id="teacherNote" class="field-hint" style="display:none; margin-top:10px; background:#eef2ff; padding:10px; border-radius:8px; color:#335495; font-size:12px; border:1px solid #dbeafe;">
+                                ℹ️ حساب المعلم يخضع لمراجعة الإدارة قبل التفعيل ولا يمكن تسجيل الدخول مباشرة.
+                            </div>
+
                             <span asp-validation-for="Role" class="field-error"></span>
                         </div>
 
@@ -897,6 +912,16 @@
                     if (id === 'PhoneNumber')  validatePhone(el);
                     if (id === 'Email')        validateEmail(el);
                 });
+            });
+
+            // 🔴 التعديل هنا: إضافة الكود المسئول عن إظهار/إخفاء ملاحظة المعلم
+            $('#Role').on('change', function() {
+                var val = $(this).val();
+                if (val === 'Teacher' || val === '@((int)UserRole.Teacher)') {
+                    $('#teacherNote').slideDown();
+                } else {
+                    $('#teacherNote').slideUp();
+                }
             });
         });
     </script>
