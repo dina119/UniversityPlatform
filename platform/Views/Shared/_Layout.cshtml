@@ -1,3 +1,8 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -67,6 +72,24 @@
             display: flex;
             align-items: center;
             gap: 12px;
+            text-decoration: none; /* إزالة الخط السفلي للرابط */
+            cursor: pointer; /* تغيير شكل الماوس ليد */
+            padding: 6px 12px; /* إضافة مسافة داخلية لتسهيل النقر */
+            border-radius: 12px; /* تدوير الحواف قليلاً */
+            transition: background 0.2s ease; /* حركة ناعمة للتأثير */
+        }
+
+            /* تأثير عند تمرير الماوس فوق البروفايل */
+            .profile-section:hover {
+                background-color: #F8F9FA;
+                /* 2. تحريك الزر للأعلى قليلاً جداً (1 بكسل) */
+                transform: translateY(-1px);
+                /* 3. إضافة ظل خفيف وناعم جداً لإعطاء عمق */
+                box-shadow: 0 0.5px 0.5px rgba(0, 0, 0, 0.03);
+            }
+
+        .profile-info {
+            text-align: left;
         }
 
         .profile-info {
@@ -97,6 +120,7 @@
             font-weight: 600;
             font-size: 16px;
         }
+
 
         /* ─── Sidebar (الناف بار الجانبي يبدأ من تحت العلوي) ─── */
         .sidebar {
@@ -179,29 +203,45 @@
             </a>
 
             <div class="profile-section">
-                <div class="profile-info">
-                    <span class="profile-name">@User.Identity?.Name</span>
-                    <span class="profile-email">طالب</span>
-                </div>
-                <div class="profile-avatar">
-                    @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "U")
-                </div>
+                <a asp-controller="Profile" asp-action="Index" class="profile-section">
+                    <div class="profile-info">
+                        <span class="profile-name">@User.Identity?.Name</span>
+                        <span class="profile-email">طالب</span>
+                    </div>
+                    <div class="profile-avatar">
+                        @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "U")
+                    </div>
+                </a>
             </div>
         </header>
 
         <aside class="sidebar">
             <nav class="sidebar__nav">
-                <a asp-controller="Student" asp-action="Index" class="nav-item active">
+                <a asp-controller="Student" asp-action="Index"
+                   class="nav-item @(currentController == "Student" && currentAction == "Index" ? "active" : "")">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
                     لوحة التحكم
                 </a>
-                <a asp-controller="Course" asp-action="Index" class="nav-item">
+
+                <a asp-controller="Course" asp-action="Index"
+                   class="nav-item @(currentController == "Course" && currentAction == "Index" ? "active" : "")">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>
                     المواد
                 </a>
-                <a asp-controller="Course" asp-action="Join" class="nav-item">
+
+                <a asp-controller="Course" asp-action="Join"
+                   class="nav-item @(currentController == "Course" && currentAction == "Join" ? "active" : "")">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="16" /><line x1="8" y1="12" x2="16" y2="12" /></svg>
                     انضمام لمادة
+                </a>
+
+                <a asp-controller="Submission" asp-action="AllAssignments"
+                   class="nav-item @(currentController == "Assignment" ? "active" : "")">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                    </svg>
+                    الواجبات
                 </a>
 
                 <div style="margin-top: auto;">

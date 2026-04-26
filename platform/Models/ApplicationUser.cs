@@ -13,8 +13,8 @@ namespace platform.Models
     public class ApplicationUser : IdentityUser
     {
         public string FullName { get; set; } = string.Empty;
+        public string StudentCode { get; set; } = string.Empty;
         public UserRole Role { get; set; }
-        public bool IsApproved { get; set; } = false;
          public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public int? DepartmentId { get; set; }
         public Department Department { get; set; }

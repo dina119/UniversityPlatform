@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using platform.Models;
+using static platform.Enums.Assignmentenums;
 
 namespace platform.Controllers
 {
@@ -32,6 +33,43 @@ namespace platform.Controllers
                 .ToListAsync();
  
             ViewBag.StudentName = currentUser.FullName ?? currentUser.UserName;
+
+          
+var enrolledCourseIds = await _context.Enrollments
+    .Where(e => e.StudentId == currentUser.Id)
+    .Select(e => e.CourseId)
+    .ToListAsync();
+ 
+// 2. All assignments for those courses (single query)
+var allAssignments = await _context.Assignments
+    .Where(a => enrolledCourseIds.Contains(a.CourseId))
+    .Select(a => new { a.Id, a.DueDate })
+    .ToListAsync();
+ 
+var allAssignmentIds = allAssignments.Select(a => a.Id).ToList();
+ 
+// 3. Student's submissions (single query)
+var mySubmissions = await _context.AssignmentSubmissions
+    .Where(s => s.StudentId == currentUser.Id && allAssignmentIds.Contains(s.AssignmentId))
+    .Select(s => new { s.AssignmentId, s.Status })
+    .ToListAsync();
+ 
+var submissionMap = mySubmissions.ToDictionary(s => s.AssignmentId, s => s.Status);
+var now = DateTime.Now;
+ 
+// 4. Compute counts
+int pendingCount = allAssignments.Count(a =>
+    !submissionMap.ContainsKey(a.Id) && a.DueDate >= now);
+ 
+int lateCount = allAssignments.Count(a =>
+    !submissionMap.ContainsKey(a.Id) && a.DueDate < now);
+ 
+int gradedCount = mySubmissions.Count(s =>
+    s.Status == SubmissionStatus.Graded);
+ 
+ViewBag.PendingAssignments = pendingCount;
+ViewBag.LateAssignments    = lateCount;
+ViewBag.GradedAssignments  = gradedCount;
  
             return View(enrolledCourses);
         }

@@ -32,91 +32,6 @@ namespace LMS.Controllers
             _context = context;
         }
 
-        // ──────────────────────────────
-        // GET: /Account/Register
-        // ──────────────────────────────
-        [HttpGet]
-        public IActionResult Register()
-        {
-            var model = new RegisterViewModel
-            {
-                Departments = GetDepartmentSelectList()
-            };
-            return View(model);
-        }
-
-        // ──────────────────────────────
-        // POST: /Account/Register
-        // ──────────────────────────────
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register(RegisterViewModel model)
-        {
-            // Prevent Admin self-registration via UI
-            if (model.Role == UserRole.Admin)
-            {
-                ModelState.AddModelError(string.Empty, "لا يمكن إنشاء حساب مشرف من هنا.");
-                model.Departments = GetDepartmentSelectList();
-                return View(model);
-            }
-
-            if (!ModelState.IsValid)
-            {
-                model.Departments = GetDepartmentSelectList();
-                return View(model);
-            }
-
-            var user = new ApplicationUser
-            {
-                UserName     = model.Email,
-                Email        = model.Email,
-                FullName     = model.FullName,
-                Role         = model.Role,
-                DepartmentId = model.DepartmentId,
-                PhoneNumber  = model.PhoneNumber,
-                CreatedAt    = DateTime.Now, // 🔴 إضافة وقت التسجيل لترتيب طلبات المعلمين عند الأدمن
-                // Students are auto-approved; Teachers require Admin approval
-                IsApproved   = (model.Role == UserRole.Student)
-            };
-
-            var result = await _userManager.CreateAsync(user, model.Password);
-
-            if (!result.Succeeded)
-            {
-                foreach (var error in result.Errors)
-                {
-                    ModelState.AddModelError(string.Empty, error.Description);
-                }
-
-                model.Departments = GetDepartmentSelectList();
-                return View(model);
-            }
-
-            // Ensure Role exists and assign it
-            var roleName = model.Role.ToString();
-            await EnsureRoleExistsAsync(roleName);
-            await _userManager.AddToRoleAsync(user, roleName);
-
-            // Teachers must wait for approval — do NOT sign them in
-            if (model.Role == UserRole.Teacher)
-            {
-                // توجيه المدرس لصفحة الانتظار
-                return RedirectToAction(nameof(PendingApproval));
-            }
-
-            // Students are approved immediately, so sign them in
-            await _signInManager.SignInAsync(user, isPersistent: false);
-            return RedirectByRole(model.Role);
-        }
-
-        // ──────────────────────────────
-        // GET: /Account/PendingApproval
-        // ──────────────────────────────
-        [HttpGet]
-        public IActionResult PendingApproval()
-        {
-            return View();
-        }
 
         // ──────────────────────────────
         // GET: /Account/Login
@@ -132,43 +47,40 @@ namespace LMS.Controllers
         // POST: /Account/Login
         // ──────────────────────────────
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
-        {
-            ViewData["ReturnUrl"] = returnUrl;
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
+{
+    ViewData["ReturnUrl"] = returnUrl;
 
-            if (!ModelState.IsValid)
-                return View(model);
+    if (!ModelState.IsValid)
+        return View(model);
 
-            var user = await _userManager.FindByEmailAsync(model.Email);
+    var user = _userManager.Users
+        .FirstOrDefault(u => u.StudentCode == model.StudentCode);
 
-            if (user == null)
-            {
-                ModelState.AddModelError(string.Empty, "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
-                return View(model);
-            }
+    if (user == null)
+    {
+        ModelState.AddModelError("", "كود الطالب أو كلمة المرور غير صحيحة");
+        return View(model);
+    }
 
-            // Block unapproved users before attempting sign-in (خاص بالمعلمين قيد الانتظار)
-            if (!user.IsApproved)
-            {
-                ModelState.AddModelError(string.Empty, "حسابك قيد المراجعة من الإدارة. سيتم إشعارك عند الموافقة.");
-                return View(model);
-            }
+  
 
-            var result = await _signInManager.PasswordSignInAsync(
-                model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
+    var isValid = await _userManager.CheckPasswordAsync(user, model.Password);
 
-            if (!result.Succeeded)
-            {
-                ModelState.AddModelError(string.Empty, "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
-                return View(model);
-            }
+    if (!isValid)
+    {
+        ModelState.AddModelError("", "كود الطالب أو كلمة المرور غير صحيحة");
+        return View(model);
+    }
 
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-                return Redirect(returnUrl);
+    await _signInManager.SignInAsync(user, model.RememberMe);
 
-            return RedirectByRole(user.Role);
-        }
+    if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        return Redirect(returnUrl);
+
+    return RedirectByRole(user.Role);
+}
 
         // ──────────────────────────────
         // POST: /Account/Logout

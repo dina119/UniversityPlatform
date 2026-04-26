@@ -63,10 +63,30 @@
         }
 
         /* حاوية البروفايل */
+      
+        /* حاوية البروفايل (تم تحويلها لزر/رابط) */
         .profile-section {
             display: flex;
             align-items: center;
             gap: 12px;
+            text-decoration: none; /* إزالة الخط السفلي للرابط */
+            cursor: pointer; /* تغيير شكل الماوس ليد */
+            padding: 6px 12px; /* إضافة مسافة داخلية لتسهيل النقر */
+            border-radius: 12px; /* تدوير الحواف قليلاً */
+            transition: background 0.2s ease; /* حركة ناعمة للتأثير */
+        }
+
+            /* تأثير عند تمرير الماوس فوق البروفايل */
+            .profile-section:hover {
+                background-color: #F8F9FA;
+                /* 2. تحريك الزر للأعلى قليلاً جداً (1 بكسل) */
+                transform: translateY(-1px);
+                /* 3. إضافة ظل خفيف وناعم جداً لإعطاء عمق */
+                box-shadow: 0 0.5px 0.5px rgba(0, 0, 0, 0.03);
+            }
+
+        .profile-info {
+            text-align: left;
         }
 
         .profile-info {
@@ -180,13 +200,15 @@
             </a>
 
             <div class="profile-section">
-                <div class="profile-info">
-                    <span class="profile-name">@User.Identity?.Name</span>
-                    <span class="profile-email">أستاذ</span>
-                </div>
-                <div class="profile-avatar">
-                    @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "U")
-                </div>
+                <a asp-controller="Profile" asp-action="Index" class="profile-section">
+                    <div class="profile-info">
+                        <span class="profile-name">@User.Identity?.Name</span>
+                        <span class="profile-email">أستاذ</span>
+                    </div>
+                    <div class="profile-avatar">
+                        @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "U")
+                    </div>
+                </a>
             </div>
         </header>
 
@@ -206,7 +228,7 @@
                 </a>
 
                 <div style="margin-top: auto;">
-                    <a asp-controller="Account" asp-action="Logout" class="nav-item" style="color: #C94B4B;">
+                    <a asp-controller="Account" asp-action="Login" class="nav-item" style="color: #C94B4B;">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
                         تسجيل الخروج
                     </a>

@@ -41,7 +41,7 @@
         </div>
     }
 
-    <!-- Stat Cards -->
+    <!-- ── Top Stat Row ── -->
     <div class="stats-row">
 
         <!-- Join Course -->
@@ -60,24 +60,6 @@
             </div>
         </a>
 
-        <!-- Pending Assignments -->
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#ECFDF3;">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0CA678"
-                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <line x1="16" y1="13" x2="8" y2="13" />
-                    <line x1="16" y1="17" x2="8" y2="17" />
-                    <polyline points="10 9 9 9 8 9" />
-                </svg>
-            </div>
-            <div>
-                <div class="stat-num">@ViewBag.PendingAssignments</div>
-                <div class="stat-lbl">واجبات معلقة</div>
-            </div>
-        </div>
-
         <!-- Enrolled Courses -->
         <div class="stat-card">
             <div class="stat-icon" style="background:#F3F0FF;">
@@ -93,15 +75,35 @@
             </div>
         </div>
 
+        <!-- All Assignments shortcut -->
+        <a class="stat-card"
+           asp-controller="Submission" asp-action="AllAssignments">
+            <div class="stat-icon" style="background:#FFF7ED;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#E8590C"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+            </div>
+            <div>
+                <div class="stat-num">@ViewBag.PendingAssignments</div>
+                <div class="stat-lbl">واجبات معلقة</div>
+            </div>
+        </a>
+
     </div>
 
-    <!-- Section Header -->
-    <div class="section-header">
+  
+
+
+    <!-- ── Courses Grid ── -->
+    <div class="section-header" style="margin-top:32px;">
         <h3 class="section-title">موادي الدراسية</h3>
         <span class="section-count">@Model.Count() مواد</span>
     </div>
 
-    <!-- Empty State -->
     @if (!Model.Any())
     {
         <div class="empty-state">
@@ -126,7 +128,6 @@
                 colorIndex++;
 
                 <div class="course-card">
-                    <!-- Card Banner -->
                     <div class="course-banner" style="background: @color;">
                         <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="white"
                              stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
@@ -136,10 +137,8 @@
                         <span class="banner-badge">@course.Contents.Count ملفات</span>
                     </div>
 
-                    <!-- Card Body -->
                     <div class="course-body">
                         <h4 class="course-title">@course.Title</h4>
-
                         <div class="course-teacher">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -149,11 +148,11 @@
                             @(course.Teacher?.FullName ?? "—")
                         </div>
 
-
-                   
-                        <!-- Footer -->
                         <div class="course-footer">
-                          
+                            <a asp-controller="Submission" asp-action="CourseAssignments"
+                               asp-route-courseId="@course.Id" class="btn-assignments">
+                                الواجبات
+                            </a>
                             <a asp-controller="Student" asp-action="CourseDetails"
                                asp-route-id="@course.Id" class="btn-view">
                                 عرض المادة
@@ -182,300 +181,146 @@
         gap: 1rem;
         flex-wrap: wrap;
     }
-
-    .welcome-title {
-        font-size: 25px;
-        font-weight: 600;
-        color: #101828;
-        margin-bottom: 10px;
-    }
-
-    .welcome-sub {
-        font-size: 20px;
-        color: #667085;
-    }
+    .welcome-title { font-size: 25px; font-weight: 600; color: #101828; margin-bottom: 10px; }
+    .welcome-sub   { font-size: 20px; color: #667085; }
 
     /* ── Alerts ── */
     .alert {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        padding: 10px 14px;
-        border-radius: 8px;
-        font-size: 13.5px;
-        margin-bottom: 18px;
+        display: flex; align-items: center; gap: 9px;
+        padding: 10px 14px; border-radius: 8px; font-size: 13.5px; margin-bottom: 18px;
     }
-
-    .alert-success {
-        background: #ECFDF3;
-        color: #027A48;
-        border: 1px solid #ABEFC6;
-    }
-
-    .alert-info {
-        background: #EFF8FF;
-        color: #1849A9;
-        border: 1px solid #B2DDFF;
-    }
+    .alert-success { background:#ECFDF3; color:#027A48; border:1px solid #ABEFC6; }
+    .alert-info    { background:#EFF8FF; color:#1849A9; border:1px solid #B2DDFF; }
 
     /* ── Stat Cards ── */
     .stats-row {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 16px;
-        margin-bottom: 36px;
+        margin-bottom: 28px;
+    }
+    .stat-card {
+        background:#fff; border:1px solid #EAECF0; border-radius:17px;
+        padding:35px 40px; display:flex; align-items:center; gap:20px;
+        text-decoration:none; transition:border-color .15s; color:inherit;
+    }
+    .stat-card:hover { border-color:#C7D7FD; }
+    .join-card { border:1.5px dashed #D0D5DD; }
+    .stat-icon { width:56px; height:56px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .stat-num  { font-size:28px; font-weight:600; color:#101828; line-height:1.1; }
+    .stat-main-lbl { font-size:16px; font-weight:500; color:#101828; }
+    .stat-lbl  { font-size:13px; color:#98A2B3; margin-top:4px; }
+
+    /* ── Assignments Overview Cards ── */
+    .assign-overview-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 10px;
     }
 
-    .stat-card {
+    .aov-card {
         background: #fff;
         border: 1px solid #EAECF0;
-        border-radius: 17px;
-        padding: 35px 40px;
+        border-radius: 16px;
+        padding: 20px 24px;
         display: flex;
         align-items: center;
-        gap: 20px;
+        gap: 16px;
         text-decoration: none;
-        transition: border-color .15s;
+        transition: all .2s;
+        color: inherit;
     }
-
-        .stat-card:hover {
-            border-color: #C7D7FD;
-        }
-
-    /* Join card gets dashed border */
-    .join-card {
-        border: 1.5px dashed #D0D5DD;
+    .aov-card:hover {
+        border-color: #BFDBFE;
+        box-shadow: 0 6px 18px rgba(0,0,0,.06);
+        transform: translateY(-2px);
     }
+    .aov-card.pending   { border-left: 4px solid #D97706; }
+    .aov-card.late      { border-left: 4px solid #DC2626; }
+    .aov-card.graded    { border-left: 4px solid #0CA678; }
 
-    .stat-icon {
-        width: 56px;
-        height: 56px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+    .aov-icon-wrap {
+        width: 52px; height: 52px;
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
         flex-shrink: 0;
     }
-
-    .stat-num {
-        font-size: 28px;
-        font-weight: 600;
-        color: #101828;
-        line-height: 1.1;
-    }
-
-    .stat-main-lbl {
-        font-size: 16px;
-        font-weight: 500;
-        color: #101828;
-    }
-
-    .stat-lbl {
-        font-size: 13px;
-        color: #98A2B3;
-        margin-top: 4px;
-    }
+    .aov-body { flex: 1; }
+    .aov-num  { font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
+    .aov-lbl  { font-size: .88rem; font-weight: 700; color: #344054; margin-top: 2px; }
+    .aov-hint { font-size: .78rem; color: #98A2B3; margin-top: 3px; }
+    .aov-arrow { font-size: 1.2rem; color: #D0D5DD; }
 
     /* ── Section Header ── */
     .section-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 20px;
+        display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;
     }
-
-    .section-title {
-        font-size: 22px;
-        font-weight: 610;
-        color: #101828;
-    }
-
-    .section-count {
-        font-size: 17px;
-        color: #667085;
-        background: #F9FAFB;
-        border: 1px solid #EAECF0;
-        border-radius: 99px;
-        padding: 2px 12px;
-    }
+    .section-title { font-size: 22px; font-weight: 610; color: #101828; }
+    .section-count { font-size:17px; color:#667085; background:#F9FAFB; border:1px solid #EAECF0; border-radius:99px; padding:2px 12px; }
+    .section-link  { font-size:.9rem; color:#335495; font-weight:700; text-decoration:none; }
+    .section-link:hover { text-decoration:underline; }
 
     /* ── Courses Grid ── */
     .courses-grid {
         display: grid;
-        /* هذا السطر يضمن 3 أعمدة متساوية تماماً مهما كان عدد المواد */
         grid-template-columns: repeat(3, 1fr);
         gap: 1.5rem;
         width: 100%;
-        margin-bottom: 4rem; /* مسافة أمان في أسفل الصفحة */
+        margin-bottom: 4rem;
         align-items: stretch;
     }
-
-
     .course-card {
-
-        display: flex;
-        flex-direction: column;
-        background: #fff;
-        border-radius: 16px;
-        overflow: hidden;
-        border: 1px solid #E2E8F0;
-        box-shadow: 10px 10px 10px -1px rgba(0,0,0,0.08);
-        text-decoration: none;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-        height: 100%; 
- 
+        display: flex; flex-direction: column; background:#fff;
+        border-radius:16px; overflow:hidden; border:1px solid #E2E8F0;
+        box-shadow:10px 10px 10px -1px rgba(0,0,0,0.08);
+        text-decoration:none; transition:transform .2s ease,box-shadow .2s ease; height:100%;
     }
+    .course-card:hover { border-color:#C7D7FD; box-shadow:0 0 40px rgba(0,0,0,.4); }
+    .course-banner { height:170px; display:flex; align-items:center; justify-content:center; position:relative; }
+    .banner-badge  { position:absolute; top:12px; right:12px; background:rgba(255,255,255,.25); border:1px solid rgba(255,255,255,.4); border-radius:99px; font-size:12px; color:#fff; padding:3px 10px; backdrop-filter:blur(4px); }
+    .course-body   { padding:22px 24px; }
+    .course-title  { font-size:22px; font-weight:600; color:#101828; margin-bottom:8px; line-height:1.4; }
+    .course-teacher { display:flex; align-items:center; gap:8px; font-size:15px; color:#667085; margin-bottom:16px; margin-top:10px; }
 
-        .course-card:hover {
-            border-color: #C7D7FD;
-            box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
-        }
-
-    .course-banner {
-        height: 170px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-    }
-
-    .banner-badge {
-        position: absolute;
-        top: 12px;
-        right: 12px;
-        background: rgba(255, 255, 255, .25);
-        border: 1px solid rgba(255, 255, 255, .4);
-        border-radius: 99px;
-        font-size: 12px;
-        color: #fff;
-        padding: 3px 10px;
-        backdrop-filter: blur(4px);
-    }
-
-    .course-body {
-        padding: 22px 24px;
-    }
-
-    .course-title {
-        font-size: 22px;
-        font-weight: 600;
-        color: #101828;
-        margin-bottom: 8px;
-        line-height: 1.4;
-    }
-
-    .course-teacher {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 15px;
-        color: #667085;
-        margin-bottom: 16px;
-        margin-top:10px;
-    }
-
-
-
-    /* ── Card Footer ── */
+    /* Footer: two buttons side by side */
     .course-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding-bottom:10px;
+        display: flex; align-items: center; gap: 10px;
+        padding-bottom: 10px; flex-wrap: wrap;
     }
-
-    .time-chip {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        font-size: 12px;
-        color: #667085;
-    }
-
     .btn-view {
-        display: inline-block;
-        background: #EEF2FF;
-        color: #335495;
-        border-radius: 7px;
-        padding: 6px 14px;
-        font-size: 17px;
-        font-weight: 520;
-        text-decoration: none;
-        transition: background .15s;
+        display:inline-block; background:#EEF2FF; color:#335495; border-radius:7px;
+        padding:6px 14px; font-size:15px; font-weight:520; text-decoration:none; transition:background .15s;
         margin-top:15px;
     }
+    .btn-view:hover { background:#E0E9FF; color:#3B5BDB; }
 
-        .btn-view:hover {
-            background: #E0E9FF;
-            color: #3B5BDB;
-        }
-
-    /* ── CTA Button ── */
-    .cta-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        background: linear-gradient(135deg, #335495 0%, #335495 100%);
-        color: #fff;
-        border-radius: 8px;
-        padding: 9px 18px;
-        font-size: 14px;
-        font-weight: 500;
-        text-decoration: none;
-        transition: opacity .15s;
+    .btn-assignments {
+        display:inline-block; background:#ECFDF3; color:#0CA678; border-radius:7px;
+        padding:6px 14px; font-size:15px; font-weight:520; text-decoration:none; transition:background .15s;
+        margin-top:15px;
     }
+    .btn-assignments:hover { background:#D1FBE9; color:#059669; }
 
-        .cta-btn:hover {
-            opacity: .9;
-            color: #fff;
-        }
+    /* ── CTA ── */
+    .cta-btn {
+        display:inline-flex; align-items:center; gap:7px;
+        background:linear-gradient(135deg,#335495 0%,#335495 100%);
+        color:#fff; border-radius:8px; padding:9px 18px; font-size:14px;
+        font-weight:500; text-decoration:none; transition:opacity .15s;
+    }
+    .cta-btn:hover { opacity:.9; color:#fff; }
 
     /* ── Empty State ── */
-    .empty-state {
-        text-align: center;
-        padding: 56px 20px;
-        background: #fff;
-        border: 1px solid #EAECF0;
-        border-radius: 12px;
-    }
-
-    .empty-icon {
-        width: 60px;
-        height: 60px;
-        background: #F9FAFB;
-        border: 1px solid #EAECF0;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto 16px;
-    }
-
-    .empty-title {
-        font-size: 15px;
-        font-weight: 600;
-        color: #344054;
-        margin-bottom: 6px;
-    }
-
-    .empty-sub {
-        font-size: 13px;
-        color: #98A2B3;
-        margin-bottom: 20px;
-    }
+    .empty-state { text-align:center; padding:56px 20px; background:#fff; border:1px solid #EAECF0; border-radius:12px; }
+    .empty-icon  { width:60px; height:60px; background:#F9FAFB; border:1px solid #EAECF0; border-radius:12px; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; }
+    .empty-title { font-size:15px; font-weight:600; color:#344054; margin-bottom:6px; }
+    .empty-sub   { font-size:13px; color:#98A2B3; margin-bottom:20px; }
 
     /* ── Responsive ── */
     @@media (max-width: 768px) {
-        .dash {
-            padding: 20px 16px;
-        }
-
-        .stats-row {
-            grid-template-columns: 1fr;
-        }
-
-        .welcome-row {
-            flex-direction: column;
-        }
+        .dash { padding:20px 16px; }
+        .stats-row, .assign-overview-row, .courses-grid { grid-template-columns:1fr; }
+        .welcome-row { flex-direction:column; }
     }
 </style>

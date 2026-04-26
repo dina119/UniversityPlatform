@@ -1,0 +1,504 @@
+@model IEnumerable<platform.ViewModels.AllAssignmentsViewModel>
+@{
+    ViewData["Title"] = "جميع الواجبات";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string activeFilter = ViewBag.ActiveFilter ?? "all";
+    int pendingCount   = ViewBag.PendingCount   ?? 0;
+    int lateCount      = ViewBag.LateCount      ?? 0;
+    int submittedCount = ViewBag.SubmittedCount  ?? 0;
+    int gradedCount    = ViewBag.GradedCount     ?? 0;
+    int totalCount     = pendingCount + lateCount + submittedCount + gradedCount;
+
+    // Helper: badge CSS class per status
+    string BadgeClass(string s) => s switch
+    {
+        "Pending"   => "badge-pending",
+        "Late"      => "badge-late",
+        "Submitted" => "badge-submitted",
+        "Graded"    => "badge-graded",
+        _           => "badge-pending"
+    };
+
+    string BadgeLabel(string s) => s switch
+    {
+        "Pending"   => " معلق",
+        "Late"      => " متأخر",
+        "Submitted" => " تم التسليم",
+        "Graded"    => " تم التصحيح",
+        _           => s
+    };
+}
+
+<div class="aa-wrap" dir="rtl">
+
+    <!-- ── Page Header ── -->
+    <div class="aa-header">
+        <a asp-controller="Student" asp-action="Index" class="back-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+            </svg>
+            العودة للوحة التحكم
+        </a>
+        <h1 class="aa-title">📚 جميع الواجبات</h1>
+        <p class="aa-sub">عرض شامل لكل الواجبات عبر جميع موادك المسجّلة</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert-success-bar">✅ @TempData["Success"]</div>
+    }
+
+    <!-- ── Summary Cards ── -->
+    <div class="summary-row">
+        <a class="sum-card @(activeFilter == "all" ? "sum-active" : "")"
+           asp-action="AllAssignments" asp-route-status="all">
+            <span class="sum-num">@totalCount</span>
+            <span class="sum-lbl">الكل</span>
+        </a>
+        <a class="sum-card pending-card @(activeFilter == "pending" ? "sum-active" : "")"
+           asp-action="AllAssignments" asp-route-status="pending">
+            <span class="sum-num">@pendingCount</span>
+            <span class="sum-lbl"> معلقة</span>
+        </a>
+        <a class="sum-card late-card @(activeFilter == "late" ? "sum-active" : "")"
+           asp-action="AllAssignments" asp-route-status="late">
+            <span class="sum-num">@lateCount</span>
+            <span class="sum-lbl"> متأخرة</span>
+        </a>
+        <a class="sum-card submitted-card @(activeFilter == "submitted" ? "sum-active" : "")"
+           asp-action="AllAssignments" asp-route-status="submitted">
+            <span class="sum-num">@submittedCount</span>
+            <span class="sum-lbl"> مُسلَّمة</span>
+        </a>
+        <a class="sum-card graded-card @(activeFilter == "graded" ? "sum-active" : "")"
+           asp-action="AllAssignments" asp-route-status="graded">
+            <span class="sum-num">@gradedCount</span>
+            <span class="sum-lbl"> مُصحَّحة</span>
+        </a>
+    </div>
+
+    <!-- ── Filter Tabs ── -->
+    <div class="filter-tabs">
+        @foreach (var (tab, label) in new[] {
+            ("all","الكل"), ("pending","معلق"), ("late","متأخر"),
+            ("submitted","تم التسليم"), ("graded","تم التصحيح") })
+        {
+            <a class="ftab @(activeFilter == tab ? "ftab-active" : "")"
+               asp-action="AllAssignments" asp-route-status="@tab">@label</a>
+        }
+    </div>
+
+    <!-- ── Empty State ── -->
+    @if (!Model.Any())
+    {
+        <div class="empty-box">
+            <div class="empty-ico">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none"
+                     stroke="#94A3B8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+            </div>
+            <p class="empty-t">لا توجد واجبات في هذه الفئة</p>
+            <p class="empty-s">جرّب تصفية مختلفة أو انضم لمواد جديدة.</p>
+        </div>
+    }
+    else
+    {
+        <!-- ── Assignments List ── -->
+        <div class="aa-list">
+            @foreach (var item in Model)
+            {
+                bool isLate = item.DueDate < DateTime.Now && item.Status == "Late";
+
+                <div class="aa-row @(isLate ? "row-late" : "")">
+
+                    <!-- Left: Info -->
+                    <div class="aa-info">
+                        <div class="aa-top-row">
+                            <!-- Course badge -->
+                            <span class="course-badge">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2.5"
+                                     stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                                </svg>
+                                @item.CourseName
+                            </span>
+
+                            <!-- Status badge -->
+                            <span class="status-badge @BadgeClass(item.Status)">
+                                @BadgeLabel(item.Status)
+                            </span>
+                        </div>
+
+                        <h3 class="aa-row-title">@item.Title</h3>
+
+                        <div class="aa-meta">
+                            <span class="meta-chip">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2"
+                                     stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                                    <line x1="16" y1="2" x2="16" y2="6" />
+                                    <line x1="8" y1="2" x2="8" y2="6" />
+                                    <line x1="3" y1="10" x2="21" y2="10" />
+                                </svg>
+                                <strong>التسليم:</strong>&nbsp;@item.DueDate.ToString("dd/MM/yyyy hh:mm tt")
+                            </span>
+
+                            @if (item.MaxGrade.HasValue)
+                            {
+                                <span class="meta-chip">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                         stroke="currentColor" stroke-width="2"
+                                         stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="8" r="6" />
+                                        <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+                                    </svg>
+                                    <strong>الدرجة القصوى:</strong>&nbsp;@item.MaxGrade
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Right: Action -->
+                    <div class="aa-action">
+                        @if (item.Status == "Graded" && item.Grade.HasValue)
+                        {
+                            <div class="grade-pill">
+                                <span class="grade-score">@item.Grade</span>
+                                <span class="grade-max">/ @item.MaxGrade</span>
+                            </div>
+                        }
+
+                        @if (item.Status == "Pending")
+                        {
+                            <a asp-controller="Submission" asp-action="Submit"
+                               asp-route-assignmentId="@item.AssignmentId"
+                               class="btn-action btn-submit">
+                                تسليم الواجب
+                            </a>
+                        }
+                        else if (item.Status == "Late")
+                        {
+                            <span class="btn-action btn-overdue">انتهى الموعد</span>
+                        }
+                        else if (item.SubmissionId.HasValue)
+                        {
+                            <a asp-controller="Submission" asp-action="Details"
+                               asp-route-submissionId="@item.SubmissionId"
+                               class="btn-action btn-view">
+                                عرض التسليم
+                            </a>
+                        }
+                    </div>
+
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+<style>
+    /* ── Layout ── */
+    body { background: #F8F9FC; }
+
+    .aa-wrap {
+        width: 96%;
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem 4rem;
+        font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    /* ── Header ── */
+    .aa-header { margin-bottom: 2rem; }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        flex-direction: row-reverse;
+        gap: 6px;
+        color: #64748B;
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-decoration: none;
+        margin-bottom: 1rem;
+        transition: color .2s;
+    }
+    .back-link:hover { color: #335495; }
+
+    .aa-title {
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: #1E293B;
+        margin: 0 0 .4rem;
+    }
+    .aa-sub { font-size: .95rem; color: #64748B; margin: 0; }
+
+    /* ── Alert ── */
+    .alert-success-bar {
+        background: #ECFDF3;
+        border: 1px solid #A7F3D0;
+        color: #0CA678;
+        border-radius: 10px;
+        padding: .85rem 1.2rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+
+    /* ── Summary Cards ── */
+    .summary-row {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.75rem;
+    }
+
+    .sum-card {
+        flex: 1 1 120px;
+        background: #fff;
+        border: 1px solid #E2E8F0;
+        border-radius: 14px;
+        padding: 1.1rem 1.2rem;
+        text-align: center;
+        text-decoration: none;
+        transition: all .2s;
+        cursor: pointer;
+    }
+    .sum-card:hover { border-color: #BFDBFE; box-shadow: 0 4px 14px rgba(51,84,149,.08); }
+
+    .sum-active { border-color: #335495 !important; background: #EEF2FF; }
+
+    .sum-num { display: block; font-size: 1.7rem; font-weight: 800; color: #1E293B; }
+    .sum-lbl { display: block; font-size: .8rem; color: #64748B; margin-top: 2px; font-weight: 600; }
+
+    .pending-card   .sum-num { color: #D97706; }
+    .late-card      .sum-num { color: #DC2626; }
+    .submitted-card .sum-num { color: #2563EB; }
+    .graded-card    .sum-num { color: #0CA678; }
+
+    /* ── Filter Tabs ── */
+    .filter-tabs {
+        display: flex;
+        gap: .5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+        background: #F1F5F9;
+        border-radius: 12px;
+        padding: .4rem .5rem;
+    }
+
+    .ftab {
+        padding: .5rem 1rem;
+        border-radius: 8px;
+        font-size: .88rem;
+        font-weight: 700;
+        color: #475569;
+        text-decoration: none;
+        transition: all .2s;
+    }
+    .ftab:hover { background: #fff; color: #335495; }
+    .ftab-active { background: #fff; color: #335495; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+
+    /* ── Assignment List ── */
+    .aa-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+    }
+
+    .aa-row {
+        background: #fff;
+        border: 1px solid #E2E8F0;
+        border-radius: 16px;
+        padding: 1.5rem 1.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        transition: all .2s;
+        box-shadow: 0 2px 8px rgba(0,0,0,.02);
+    }
+    .aa-row:hover {
+        border-color: #BFDBFE;
+        box-shadow: 0 6px 20px rgba(51,84,149,.07);
+        transform: translateY(-1px);
+    }
+    .aa-row.row-late { border-color: #FECACA; background: #FFFAFA; }
+
+    /* ── Row: Info side ── */
+    .aa-info { flex: 1; min-width: 0; }
+
+    .aa-top-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: .7rem;
+    }
+
+    .course-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #EEF2FF;
+        color: #335495;
+        border-radius: 99px;
+        padding: 4px 10px;
+        font-size: .78rem;
+        font-weight: 700;
+    }
+
+    /* ── Status Badges ── */
+    .status-badge {
+        display: inline-block;
+        border-radius: 99px;
+        padding: 4px 12px;
+        font-size: .78rem;
+        font-weight: 700;
+    }
+    .badge-pending   { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+    .badge-late      { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+    .badge-submitted { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+    .badge-graded    { background: #ECFDF3; color: #0CA678; border: 1px solid #A7F3D0; }
+
+    .aa-row-title {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #1E293B;
+        margin: 0 0 .65rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .aa-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    .meta-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: .85rem;
+        color: #475569;
+    }
+
+    /* ── Row: Action side ── */
+    .aa-action {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        min-width: 160px;
+        padding-right: 1.5rem;
+        border-right: 1px dashed #E2E8F0;
+        flex-shrink: 0;
+    }
+
+    .grade-pill {
+        text-align: center;
+        line-height: 1;
+        margin-bottom: 4px;
+    }
+    .grade-score { font-size: 2rem; font-weight: 800; color: #0CA678; }
+    .grade-max   { font-size: .95rem; color: #94A3B8; font-weight: 700; }
+
+    /* ── Buttons ── */
+    .btn-action {
+        display: block;
+        width: 100%;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: .9rem;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        transition: all .2s;
+        cursor: pointer;
+    }
+
+    .btn-submit {
+        background: #335495;
+        color: #fff;
+        box-shadow: 0 4px 10px rgba(51,84,149,.2);
+    }
+    .btn-submit:hover {
+        background: #1e3a8a;
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px rgba(51,84,149,.3);
+    }
+
+    .btn-view {
+        background: #F1F5F9;
+        color: #475569;
+        border: 1px solid #E2E8F0;
+    }
+    .btn-view:hover { background: #EEF2FF; color: #335495; border-color: #C7D2FE; }
+
+    .btn-overdue {
+        display: block;
+        width: 100%;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: .9rem;
+        font-weight: 700;
+        text-align: center;
+        background: #FEF2F2;
+        color: #DC2626;
+        border: 1px solid #FECACA;
+        cursor: default;
+    }
+
+    /* ── Empty State ── */
+    .empty-box {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: #fff;
+        border: 2px dashed #CBD5E1;
+        border-radius: 20px;
+        margin-top: 1rem;
+    }
+    .empty-ico {
+        width: 72px;
+        height: 72px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.2rem;
+    }
+    .empty-t { font-size: 1.1rem; font-weight: 800; color: #1E293B; margin-bottom: .4rem; }
+    .empty-s { font-size: .9rem; color: #64748B; }
+
+    /* ── Responsive ── */
+    @@media (max-width: 768px) {
+        .aa-row { flex-direction: column; padding: 1.25rem; gap: 1.25rem; }
+        .aa-action {
+            width: 100%;
+            padding-right: 0;
+            border-right: none;
+            border-top: 1px dashed #E2E8F0;
+            padding-top: 1.25rem;
+            flex-direction: row;
+            justify-content: space-between;
+        }
+        .btn-action { width: auto; flex: 1; }
+        .summary-row { flex-wrap: wrap; }
+        .sum-card { flex: 1 1 90px; }
+        .aa-row-title { white-space: normal; }
+    }
+</style>

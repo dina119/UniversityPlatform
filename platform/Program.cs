@@ -93,7 +93,7 @@ using (var scope = app.Services.CreateScope())
             Email = adminEmail,
             FullName = "System Admin",
             Role = UserRole.Admin,
-            IsApproved = true
+            
         };
 
         await userManager.CreateAsync(admin, password);

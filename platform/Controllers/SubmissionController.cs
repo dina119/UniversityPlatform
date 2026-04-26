@@ -34,7 +34,6 @@ namespace platform.Controllers
         {
             var student = await _userManager.GetUserAsync(User);
 
-            // تأكد أن الطالب مسجل في المادة
             var enrolled = await _db.Enrollments
                 .AnyAsync(e => e.CourseId == courseId && e.StudentId == student.Id);
 
@@ -71,6 +70,107 @@ namespace platform.Controllers
             return View(vm);
         }
 
+        // ── GET: /Submission/AllAssignments ──────────────────────────────────
+        /// <summary>
+        /// Global assignments page showing all assignments across all enrolled courses.
+        /// Supports ?status=pending|late|submitted|graded for filtering.
+        /// Supports ?sort=duedate (default) for ordering.
+        /// </summary>
+        public async Task<IActionResult> AllAssignments(string? status, string? sort)
+        {
+            var student = await _userManager.GetUserAsync(User);
+
+            // 1. Fetch enrolled course IDs for this student (single query)
+            var enrolledCourseIds = await _db.Enrollments
+                .Where(e => e.StudentId == student.Id)
+                .Select(e => e.CourseId)
+                .ToListAsync();
+
+            if (!enrolledCourseIds.Any())
+            {
+                ViewBag.ActiveFilter = status ?? "all";
+                return View(new List<AllAssignmentsViewModel>());
+            }
+
+            // 2. Fetch assignments + course info in one query
+            var assignments = await _db.Assignments
+                .Where(a => enrolledCourseIds.Contains(a.CourseId))
+                .Select(a => new
+                {
+                    a.Id,
+                    a.Title,
+                    a.CourseId,
+                    CourseName = a.Course.Title,
+                    a.DueDate,
+                    a.MaxGrade
+                })
+                .ToListAsync();
+
+            // 3. Fetch student's submissions for those assignments in one query
+            var assignmentIds = assignments.Select(a => a.Id).ToList();
+            var submissions = await _db.AssignmentSubmissions
+                .Where(s => s.StudentId == student.Id && assignmentIds.Contains(s.AssignmentId))
+                .Select(s => new
+                {
+                    s.AssignmentId,
+                    s.Id,
+                    s.Status,
+                    s.Grade
+                })
+                .ToListAsync();
+
+            var submissionMap = submissions.ToDictionary(s => s.AssignmentId);
+            var now = DateTime.Now;
+
+            // 4. Map to view-model with computed status
+            var allItems = assignments.Select(a =>
+            {
+                submissionMap.TryGetValue(a.Id, out var sub);
+
+                string computedStatus = sub switch
+                {
+                    { Status: SubmissionStatus.Graded } => "Graded",
+                    { Status: SubmissionStatus.Submitted } => "Submitted",
+                    _ when a.DueDate < now => "Late",
+                    _ => "Pending"
+                };
+
+                return new AllAssignmentsViewModel
+                {
+                    AssignmentId = a.Id,
+                    Title = a.Title,
+                    CourseId = a.CourseId,
+                    CourseName = a.CourseName,
+                    DueDate = a.DueDate,
+                    Status = computedStatus,
+                    Grade = sub?.Grade,
+                    MaxGrade = a.MaxGrade,
+                    SubmissionId = sub?.Id
+                };
+            }).ToList();
+
+            // 5. Apply status filter
+            var filtered = string.IsNullOrWhiteSpace(status) || status == "all"
+                ? allItems
+                : allItems.Where(x => x.Status.Equals(status, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            // 6. Sort (default: ascending due date so urgent items appear first)
+            filtered = (sort?.ToLower()) switch
+            {
+                "duedate_desc" => filtered.OrderByDescending(x => x.DueDate).ToList(),
+                _ => filtered.OrderBy(x => x.DueDate).ToList()
+            };
+
+            // 7. Pass counts for dashboard badges
+            ViewBag.PendingCount = allItems.Count(x => x.Status == "Pending");
+            ViewBag.LateCount = allItems.Count(x => x.Status == "Late");
+            ViewBag.SubmittedCount = allItems.Count(x => x.Status == "Submitted");
+            ViewBag.GradedCount = allItems.Count(x => x.Status == "Graded");
+            ViewBag.ActiveFilter = status ?? "all";
+
+            return View(filtered);
+        }
+
         // ── GET: /Submission/Submit/{assignmentId} ───────────────────────────
         public async Task<IActionResult> Submit(int assignmentId)
         {
@@ -81,7 +181,6 @@ namespace platform.Controllers
 
             if (assignment == null) return NotFound();
 
-            // تأكد التسجيل في المادة
             var enrolled = await _db.Enrollments
                 .AnyAsync(e => e.CourseId == assignment.CourseId && e.StudentId == student.Id);
 
@@ -119,7 +218,6 @@ namespace platform.Controllers
 
             if (assignment == null) return NotFound();
 
-            // تحقق أن فيه محتوى
             bool hasContent = vm.UploadedFile != null ||
                               !string.IsNullOrWhiteSpace(vm.TextAnswer) ||
                               !string.IsNullOrWhiteSpace(vm.Link);
@@ -142,14 +240,12 @@ namespace platform.Controllers
                 }
             }
 
-            // Re-submit أو submit جديد
             var existing = await _db.AssignmentSubmissions
                 .FirstOrDefaultAsync(s =>
                     s.AssignmentId == vm.AssignmentId && s.StudentId == student.Id);
 
             if (existing != null)
             {
-                // تحديث التسليم الموجود
                 existing.FilePath = filePath ?? existing.FilePath;
                 existing.TextAnswer = vm.TextAnswer;
                 existing.Link = vm.Link;
@@ -214,7 +310,7 @@ namespace platform.Controllers
         }
 
         // ── Private ──────────────────────────────────────────────────────────
-        private async Task<string?> SaveFileAsync(Microsoft.AspNetCore.Http.IFormFile file)
+        private async Task<string?> SaveFileAsync(IFormFile file)
         {
             var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
             if (!AllowedExtensions.Contains(ext)) return null;
@@ -225,7 +321,7 @@ namespace platform.Controllers
             var uniqueName = $"{Guid.NewGuid()}{ext}";
             var fullPath = Path.Combine(folder, uniqueName);
 
-            using var stream = new FileStream(fullPath, FileMode.Create);
+            await using var stream = new FileStream(fullPath, FileMode.Create);
             await file.CopyToAsync(stream);
 
             return $"/uploads/submissions/{uniqueName}";

@@ -439,13 +439,13 @@
 
                     <!-- Email -->
                     <div class="field">
-                        <label asp-for="Email" class="field-label">البريد الإلكتروني</label>
+                        <label asp-for="StudentCode" class="field-label">رقم القيد</label>
                         <div class="input-wrap">
-                            <span class="input-icon">✉</span>
-                            <input asp-for="Email" class="field-input" type="email"
-                                   placeholder="example@university.edu" autofocus autocomplete="email" />
+                            <span class="input-icon"></span>
+                            <input asp-for="StudentCode" class="field-input" type="text"
+                                   placeholder="ادخل رقم القيد مثل 12324" />
                         </div>
-                        <span asp-validation-for="Email" class="field-error"></span>
+                        <span asp-validation-for="StudentCode" class="field-error"></span>
                     </div>
 
                     <!-- Password -->
