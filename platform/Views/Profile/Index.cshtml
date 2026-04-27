@@ -7,7 +7,16 @@
     bool isStudent = Model.Role == "Student" || Model.Role == "طالب";
     bool isTeacher = Model.Role == "Teacher" || Model.Role == "أستاذ";
 
-    Layout = "~/Views/Shared/_TeacherLayout.cshtml";
+  
+    if (isStudent)
+    {
+       
+        Layout = "~/Views/Shared/_Layout.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_TeacherLayout.cshtml";
+    }
 }
 
 <style>

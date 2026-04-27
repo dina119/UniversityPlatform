@@ -1,0 +1,276 @@
+@model LMS.ViewModels.Admin.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+    /* ستايلات الـ Enterprise لتصميم هادئ ومحترف */
+
+    /* تنسيق الكروت */
+    .stat-card {
+        border: 1px solid #eaedf1;
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        background-color: #fff;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-3px); /* حركة الرفع الناعمة */
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-color: #cdd4df;
+        }
+
+    /* تنسيق الأيقونات الدائرية الملونة بهدوء */
+    .ic-circle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+    }
+    /* ألوان هادئة ومتناسقة مع اللوجو */
+    .ic-blue {
+        background-color: rgba(30, 58, 138, 0.08);
+        color: #1e3a8a;
+    }
+
+    .ic-green {
+        background-color: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+
+    .ic-orange {
+        background-color: rgba(245, 158, 11, 0.12);
+        color: #f59e0b;
+    }
+
+    /* تأثيرات الأزرار: لون أفتح في الهوفر مع حركة ناعمة */
+    .btn-smooth {
+        transition: all 0.2s ease-in-out;
+        font-weight: 500;
+        padding: 0.5rem 1.25rem;
+        border-radius: 6px;
+    }
+
+    /* الزر الرئيسي (إضافة طالب) */
+    .btn-primary-minimal {
+        background-color: #1e3a8a;
+        color: #fff;
+        border: 1px solid #1e3a8a;
+    }
+
+        .btn-primary-minimal:hover {
+            transform: translateY(-2px);
+            background-color: #2563eb; /* تفتيح اللون درجة */
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+    /* الأزرار الثانوية (لتقليل الضوضاء البصرية) */
+    .btn-outline-minimal {
+        background-color: #fff;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+    }
+
+        .btn-outline-minimal:hover {
+            transform: translateY(-2px);
+            background-color: #f8fafc; /* خلفية فاتحة ومريحة */
+            color: #1e3a8a;
+            border-color: #94a3b8;
+        }
+
+    .panel-header {
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #eaedf1;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<div class="row g-4">
+
+    <div class="col-sm-6 col-xl-4">
+        <div class="card stat-card p-4 h-100 border-0">
+            <div class="d-flex align-items-center justify-content-between gap-3">
+                <div>
+                    <div class="text-muted small mb-1 fw-semibold">إجمالي الطلاب</div>
+                    <div class="fs-2 fw-bold text-dark lh-1">@Model.TotalStudents</div>
+                </div>
+                <div class="ic-circle ic-blue">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+            </div>
+            <a href="/Admin/Students" class="stretched-link"></a>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+        <div class="card stat-card p-4 h-100 border-0">
+            <div class="d-flex align-items-center justify-content-between gap-3">
+                <div>
+                    <div class="text-muted small mb-1 fw-semibold">أعضاء هيئة التدريس</div>
+                    <div class="fs-2 fw-bold text-dark lh-1">@Model.TotalTeachers</div>
+                </div>
+                <div class="ic-circle ic-green">
+                    <i class="bi bi-person-video3"></i>
+                </div>
+            </div>
+            <a href="/Admin/Teachers" class="stretched-link"></a>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+        <div class="card stat-card p-4 h-100 border-0">
+            <div class="d-flex align-items-center justify-content-between gap-3">
+                <div>
+                    <div class="text-muted small mb-1 fw-semibold">المواد الدراسية</div>
+                    <div class="fs-2 fw-bold text-dark lh-1">@Model.TotalCourses</div>
+                </div>
+                <div class="ic-circle ic-orange">
+                    <i class="bi bi-journals"></i>
+                </div>
+            </div>
+            <a href="/Admin/Courses" class="stretched-link"></a>
+        </div>
+    </div>
+
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card stat-card p-4 border-0">
+            <div class="panel-header">
+                <h6 class="m-0 fw-bold text-dark">
+                    إجراءات سريعة
+                </h6>
+            </div>
+            <div class="d-flex flex-wrap gap-3 mt-2">
+                <a href="/Admin/Students/Create" class="btn btn-smooth btn-primary-minimal">
+                    <i class="bi bi-person-plus me-1"></i> إضافة طالب
+                </a>
+                <a href="/Admin/Teachers/Create" class="btn btn-smooth btn-outline-minimal">
+                    <i class="bi bi-person-plus me-1"></i> إضافة أستاذ
+                </a>
+                <a href="/Admin/Courses/Create" class="btn btn-smooth btn-outline-minimal">
+                    <i class="bi bi-plus-circle me-1"></i> إضافة مادة
+                </a>
+                <a href="/Admin/Enrollments/Create" class="btn btn-smooth btn-outline-minimal">
+                    <i class="bi bi-journal-plus me-1"></i> تسجيل طالب في مادة
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4 g-4">
+    <div class="col-lg-8">
+        <div class="card stat-card p-4 border-0 h-100">
+            <div class="panel-header mb-4">
+                <h6 class="m-0 fw-bold text-dark">
+                    إحصائيات التسجيل الشهري
+                </h6>
+            </div>
+            <div style="height: 300px; width: 100%;">
+                <canvas id="enrollmentChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card stat-card p-4 border-0 h-100">
+            <div class="panel-header mb-4">
+                <h6 class="m-0 fw-bold text-dark">
+                    <i class="bi bi-pie-chart-fill me-2 text-primary"></i>توزيع الطلاب على المواد
+                </h6>
+            </div>
+            <div style="height: 300px; width: 100%; display: flex; justify-content: center;">
+                <canvas id="coursesDistribution"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+            Chart.defaults.font.family = "'Tajawal', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+
+            try {
+                // 1. جلب البيانات الحقيقية من الـ Controller
+                const response = await fetch('/AdminDashboard/GetChartsData'); // عدلي المسار حسب الـ Routing عندك
+                const data = await response.json();
+
+                // تجهيز بيانات الرسم الخطي (نمو الطلاب)
+                const lineLabels = data.monthlyData.map(item => item.month);
+                const lineValues = data.monthlyData.map(item => item.count);
+
+                // تجهيز بيانات الرسم الدائري (توزيع الكورسات)
+                const pieLabels = data.coursesData.map(item => item.courseName);
+                const pieValues = data.coursesData.map(item => item.studentCount);
+
+                // 2. رسم الـ Line Chart
+                const ctxLine = document.getElementById('enrollmentChart').getContext('2d');
+                new Chart(ctxLine, {
+                    type: 'line',
+                    data: {
+                        labels: lineLabels, // الشهور الحقيقية
+                        datasets: [{
+                            label: 'تسجيل الطلاب',
+                            data: lineValues, // الأرقام الحقيقية
+                            borderColor: '#1e3a8a',
+                            backgroundColor: 'rgba(30, 58, 138, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#1e3a8a',
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#f1f5f9', drawBorder: false } },
+                            x: { grid: { display: false, drawBorder: false } }
+                        }
+                    }
+                });
+
+                // 3. رسم الـ Doughnut Chart
+                const ctxPie = document.getElementById('coursesDistribution').getContext('2d');
+                new Chart(ctxPie, {
+                    type: 'doughnut',
+                    data: {
+                        labels: pieLabels, // أسماء المواد الحقيقية
+                        datasets: [{
+                            data: pieValues, // أعداد الطلاب الحقيقية
+                            backgroundColor: ['#1e3a8a', '#3b82f6', '#93c5fd', '#10b981', '#f59e0b'], // ألوان تكفي لـ 5 مواد
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '75%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true } }
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error("حدث خطأ أثناء جلب الإحصائيات:", error);
+            }
+        });
+    </script>
+}

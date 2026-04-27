@@ -1,0 +1,83 @@
+@model LMS.ViewModels.Admin.CourseListViewModel
+@{
+    ViewData["Title"] = "المواد الدراسية";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="mb-0 fw-semibold">إدارة المواد الدراسية</h5>
+        <small class="text-muted">@Model.Courses.Count() مادة</small>
+    </div>
+    <a asp-controller="AdminCourses" asp-action="Create" class="btn btn-warning">
+        <i class="bi bi-plus-lg me-1"></i>إضافة مادة
+    </a>
+</div>
+
+<div class="card panel">
+    <div class="card-body p-0">
+        @if (!Model.Courses.Any())
+        {
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-book fs-1 d-block mb-2 opacity-25"></i>
+                لا توجد مواد بعد. أضف أول مادة!
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>اسم المادة</th>
+                            <th>الوصف</th>
+                            <th>الساعات</th>
+                            <th>الأستاذ</th>
+                            <th>المسجّلون</th>
+                            <th class="text-end">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ int i = 1; }
+                        @foreach (var c in Model.Courses)
+                        {
+                            <tr>
+                                <td class="text-muted small">@(i++)</td>
+                                <td class="fw-semibold">@c.Name</td>
+                                <td class="text-muted small" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                    @(c.Description ?? "—")
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill bg-warning-subtle text-warning">
+                                        @c.CreditHours س
+                                    </span>
+                                </td>
+                                <td class="text-muted small">@c.TeacherName</td>
+                                <td>
+                                    <span class="badge rounded-pill bg-info-subtle text-info">
+                                        @c.EnrollmentCount
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a asp-controller="AdminCourses" asp-action="Edit" asp-route-id="@c.Id"
+                                       class="btn btn-sm btn-outline-primary rounded-2 me-1">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </a>
+                                    <form asp-controller="AdminCourses" asp-action="Delete" asp-route-id="@c.Id"
+                                          method="post" class="d-inline"
+                                          onsubmit="return confirm('حذف مادة «@c.Name»؟')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-2">
+                                            <i class="bi bi-trash-fill"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

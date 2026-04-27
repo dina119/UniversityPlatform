@@ -1,0 +1,67 @@
+@model LMS.ViewModels.Admin.CourseCreateViewModel
+@{
+    ViewData["Title"] = "إضافة مادة";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7 col-xl-6">
+
+        <div class="d-flex align-items-center gap-2 mb-4">
+            <a href="/Admin/Courses" class="btn btn-sm btn-outline-secondary rounded-2">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <h5 class="mb-0 fw-semibold">إضافة مادة دراسية جديدة</h5>
+        </div>
+
+        <div class="card panel">
+            <div class="card-body p-4">
+                <form asp-controller="AdminCourses" asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="alert alert-danger border-0 small py-2 mb-3 rounded-2"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="Name" class="form-label"></label>
+                            <input asp-for="Name" class="form-control" placeholder="مثال: هندسة البرمجيات" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control" rows="3"
+                                      placeholder="وصف مختصر للمادة (اختياري)"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CreditHours" class="form-label"></label>
+                            <input asp-for="CreditHours" type="number" min="1" max="10" class="form-control" />
+                            <span asp-validation-for="CreditHours" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="TeacherId" class="form-label"></label>
+                            <select asp-for="TeacherId" asp-items="Model.Teachers" class="form-select">
+                                <option value="">— بدون أستاذ —</option>
+                            </select>
+                            <span asp-validation-for="TeacherId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="/Admin/Courses" class="btn btn-outline-secondary">إلغاء</a>
+                        <button type="submit" class="btn btn-warning px-4">
+                            <i class="bi bi-plus-circle me-1"></i>إنشاء المادة
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,57 @@
+@model LMS.ViewModels.Admin.EnrollmentCreateViewModel
+@{
+    ViewData["Title"] = "تسجيل طالب في مادة";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-xl-5">
+
+        <div class="d-flex align-items-center gap-2 mb-4">
+            <a href="/Admin/Enrollments" class="btn btn-sm btn-outline-secondary rounded-2">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <h5 class="mb-0 fw-semibold">تسجيل طالب في مادة</h5>
+        </div>
+
+        <div class="card panel">
+            <div class="card-body p-4">
+                <form asp-controller="AdminEnrollments" asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="alert alert-danger border-0 small py-2 mb-3 rounded-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="StudentId" class="form-label"></label>
+                        <select asp-for="StudentId" asp-items="Model.Students" class="form-select">
+                            <option value="">— اختر الطالب —</option>
+                        </select>
+                        <span asp-validation-for="StudentId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CourseId" class="form-label"></label>
+                        <select asp-for="CourseId" asp-items="Model.Courses" class="form-select">
+                            <option value="">— اختر المادة —</option>
+                        </select>
+                        <span asp-validation-for="CourseId" class="text-danger small"></span>
+                    </div>
+
+                    <hr class="my-4" />
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="/Admin/Enrollments" class="btn btn-outline-secondary">إلغاء</a>
+                        <button type="submit" class="btn btn-info text-white px-4">
+                            <i class="bi bi-journal-check me-1"></i>تسجيل
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

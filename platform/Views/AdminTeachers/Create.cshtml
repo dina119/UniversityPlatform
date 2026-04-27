@@ -1,0 +1,72 @@
+@model LMS.ViewModels.Admin.TeacherCreateViewModel
+@{
+    ViewData["Title"] = "إضافة أستاذ";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7 col-xl-6">
+
+        <div class="d-flex align-items-center gap-2 mb-4">
+            <a href="/Admin/Teachers" class="btn btn-sm btn-outline-secondary rounded-2">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <div>
+                <h5 class="mb-0 fw-semibold">إضافة عضو هيئة تدريس</h5>
+                <small class="text-muted">سيتم إنشاء حساب بدور Teacher</small>
+            </div>
+        </div>
+
+        <div class="card panel">
+            <div class="card-body p-4">
+                <form asp-controller="AdminTeachers" asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="alert alert-danger border-0 small py-2 mb-3 rounded-2"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="FullName" class="form-label"></label>
+                            <input asp-for="FullName" class="form-control" placeholder="مثال: د. سارة محمد" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Code" class="form-label"></label>
+                            <input asp-for="Code" class="form-control" placeholder="مثال: EMP-001" />
+                            <span asp-validation-for="Code" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="+20 1xx xxx xxxx" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" placeholder="teacher@example.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label"></label>
+                            <input asp-for="Password" class="form-control" placeholder="6 أحرف على الأقل" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="/Admin/Teachers" class="btn btn-outline-secondary">إلغاء</a>
+                        <button type="submit" class="btn btn-success px-4">
+                            <i class="bi bi-person-plus me-1"></i>إنشاء الحساب
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
