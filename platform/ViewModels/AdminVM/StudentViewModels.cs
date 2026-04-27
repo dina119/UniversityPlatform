@@ -36,9 +36,7 @@ namespace LMS.ViewModels.Admin
         [Display(Name = "رقم الطالب")]
         public string? Code { get; set; }
 
-        [MaxLength(100)]
-        [Display(Name = "القسم")]
-        public Department? Department { get; set; }
+        
 
         [Required(ErrorMessage = "البريد الإلكتروني مطلوب.")]
         [EmailAddress]
@@ -54,6 +52,9 @@ namespace LMS.ViewModels.Admin
         [Phone]
         [Display(Name = "رقم الهاتف")]
         public string? PhoneNumber { get; set; }
+
+        [Required(ErrorMessage = "الرجاء اختيار القسم")]
+        public int DepartmentId { get; set; }
     }
 
     // ── Edit ─────────────────────────────────────────────────────────────────

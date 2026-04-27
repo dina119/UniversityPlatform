@@ -4,34 +4,132 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<style>
+    /* توحيد الثيم مع باقي النظام */
+    .form-card {
+        border: 1px solid #eaedf1;
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        background-color: #fff;
+    }
+
+    /* تأثيرات الأزرار */
+    .btn-smooth {
+        transition: all 0.2s ease-in-out;
+        font-weight: 500;
+        border-radius: 6px;
+    }
+
+    .btn-primary-minimal {
+        background-color: #1e3a8a;
+        color: #fff;
+        border: 1px solid #1e3a8a;
+    }
+
+        .btn-primary-minimal:hover {
+            transform: translateY(-2px);
+            background-color: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+    .btn-outline-minimal {
+        background-color: #fff;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+    }
+
+        .btn-outline-minimal:hover {
+            transform: translateY(-2px);
+            background-color: #f8fafc;
+            color: #1e3a8a;
+            border-color: #94a3b8;
+        }
+
+    /* تنسيق حقول البحث */
+    .form-control, .form-select {
+        border-color: #cbd5e1;
+        box-shadow: none !important;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #1e3a8a;
+        }
+
+    .input-group-text {
+        border-color: #cbd5e1;
+    }
+
+    /* تنسيق الجدول الاحترافي */
+    .table-custom th {
+        background-color: #f8fafc;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border-bottom: 2px solid #eaedf1;
+        padding: 1rem;
+    }
+
+    .table-custom td {
+        vertical-align: middle;
+        border-bottom: 1px solid #eaedf1;
+        padding: 1rem;
+    }
+
+    .table-custom tbody tr {
+        transition: background-color 0.2s;
+    }
+
+        .table-custom tbody tr:hover {
+            background-color: #f8fafc; /* لون خفيف عند المرور على الصف */
+        }
+
+    /* وسوم احترافية */
+    .badge-dept {
+        background-color: rgba(30, 58, 138, 0.08);
+        color: #1e3a8a;
+        font-weight: 600;
+        padding: 0.4em 0.8em;
+        font-size: 0.75rem;
+    }
+
+    .code-text {
+        color: #475569;
+        background-color: #f1f5f9;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 0.85rem;
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4 mt-2">
     <div>
-        <h5 class="mb-0 fw-semibold">إدارة الطلاب</h5>
-        <small class="text-muted">@Model.Students.Count() طالب</small>
+        <h5 class="mb-1 fw-bold text-dark">إدارة الطلاب</h5>
+        <small class="text-muted">إجمالي المسجلين: @Model.Students.Count() طالب</small>
     </div>
-    <a asp-controller="AdminStudents" asp-action="Create" class="btn btn-danger">
-        <i class="bi bi-plus-lg me-1"></i>إضافة طالب
+    <a asp-controller="AdminStudents" asp-action="Create" class="btn btn-primary-minimal btn-smooth px-4 py-2">
+        <i class="bi bi-person-plus me-1"></i> إضافة طالب
     </a>
 </div>
 
-<!-- Filter bar -->
-<div class="card panel mb-4">
-    <div class="card-body py-3 px-4">
-        <form method="get" class="row g-2 align-items-end">
+<div class="card form-card border-0 mb-4">
+    <div class="card-body py-4 px-4">
+        <form method="get" class="row g-3 align-items-end">
             <div class="col-md-5">
-                <label class="form-label">بحث</label>
+                <label class="form-label text-muted small fw-bold mb-2">بحث</label>
                 <div class="input-group">
                     <span class="input-group-text bg-white border-end-0 rounded-start-3">
                         <i class="bi bi-search text-muted"></i>
                     </span>
                     <input type="text" name="search" value="@Model.SearchTerm"
-                           class="form-control border-start-0 rounded-end-3"
+                           class="form-control border-start-0 rounded-end-3 py-2"
                            placeholder="الاسم أو رقم الطالب…" />
                 </div>
             </div>
             <div class="col-md-4">
-                <label class="form-label">القسم</label>
-                <select name="department" class="form-select">
+                <label class="form-label text-muted small fw-bold mb-2">القسم الأكاديمي</label>
+                <select name="department" class="form-select py-2">
                     <option value="">كل الأقسام</option>
                     @foreach (var dept in Model.Departments)
                     {
@@ -40,72 +138,81 @@
                 </select>
             </div>
             <div class="col-auto d-flex gap-2">
-                <button type="submit" class="btn btn-danger">
-                    <i class="bi bi-funnel me-1"></i>تصفية
+                <button type="submit" class="btn btn-primary-minimal btn-smooth px-4">
+                    <i class="bi bi-funnel me-1"></i> تصفية
                 </button>
-                <a href="/Admin/Students" class="btn btn-outline-secondary">مسح</a>
+                <a href="/Admin/Students" class="btn btn-outline-minimal btn-smooth px-4">مسح</a>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Table -->
-<div class="card panel">
+<div class="card form-card border-0 overflow-hidden">
     <div class="card-body p-0">
         @if (!Model.Students.Any())
         {
-            <div class="text-center text-muted py-5">
-                <i class="bi bi-people fs-1 d-block mb-2 opacity-25"></i>
-                لا يوجد طلاب مطابقون للبحث.
+            <div class="text-center text-muted py-5 my-4">
+                <i class="bi bi-people fs-1 d-block mb-3 opacity-25" style="color: #1e3a8a;"></i>
+                <h6 class="fw-semibold">لا يوجد طلاب مطابقون للبحث</h6>
+                <p class="small mb-0">حاول تغيير كلمات البحث أو مسح الفلاتر المطبقة.</p>
             </div>
         }
         else
         {
             <div class="table-responsive">
-                <table class="table mb-0 align-middle">
+                <table class="table table-custom mb-0 align-middle">
                     <thead>
                         <tr>
-                            <th>#</th>
-                            <th>الاسم</th>
-                            <th>رقم الطالب</th>
-                            <th>البريد الإلكتروني</th>
-                            <th>الهاتف</th>
-                            <th>القسم</th>
-                            <th class="text-end">إجراءات</th>
+                            <th style="width: 5%;">#</th>
+                            <th style="width: 25%;">الاسم</th>
+                            <th style="width: 15%;">رقم الطالب</th>
+                            <th style="width: 20%;">البريد الإلكتروني</th>
+                            <th style="width: 15%;">الهاتف</th>
+                            <th style="width: 10%;">القسم</th>
+                            <th class="text-end" style="width: 10%;">إجراءات</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @{ int i = 1; }
+                        @{
+                            int i = 1;
+                        }
                         @foreach (var s in Model.Students)
                         {
                             <tr>
-                                <td class="text-muted small">@(i++)</td>
-                                <td class="fw-semibold">@s.FullName</td>
-                                <td><code class="text-danger">@(s.Code ?? "—")</code></td>
+                                <td class="text-muted small fw-semibold">@(i++)</td>
+                                <td class="fw-bold text-dark">@s.FullName</td>
+                                <td>
+                                    <span class="code-text">@(s.Code ?? "—")</span>
+                                </td>
                                 <td class="text-muted small">@s.Email</td>
-                                <td class="text-muted small">@(s.PhoneNumber ?? "—")</td>
+                                <td class="text-muted small" dir="ltr" style="text-align: right;">@(s.PhoneNumber ?? "—")</td>
                                 <td>
                                     @if (s.Department is not null)
                                     {
-                                        <span class="badge rounded-pill" style="background:#ede9fe;color:#6d28d9;font-size:.7rem;">
+                                        <span class="badge badge-dept rounded-pill">
                                             @s.Department
                                         </span>
                                     }
-                                    else { <span class="text-muted">—</span> }
+                                    else
+                                    {
+                                        <span class="text-muted small">—</span>
+                                    }
                                 </td>
                                 <td class="text-end">
-                                    <a asp-controller="AdminStudents" asp-action="Edit" asp-route-id="@s.Id"
-                                       class="btn btn-sm btn-outline-primary rounded-2 me-1">
-                                        <i class="bi bi-pencil-fill"></i>
-                                    </a>
-                                    <form asp-controller="AdminStudents" asp-action="Delete" asp-route-id="@s.Id"
-                                          method="post" class="d-inline"
-                                          onsubmit="return confirm('حذف الطالب «@s.FullName»؟')">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-2">
-                                            <i class="bi bi-trash-fill"></i>
-                                        </button>
-                                    </form>
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a asp-controller="AdminStudents" asp-action="Edit" asp-route-id="@s.Id"
+                                           class="btn btn-sm btn-outline-minimal btn-smooth px-2 py-1" title="تعديل">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form asp-controller="AdminStudents" asp-action="Delete" asp-route-id="@s.Id"
+                                              method="post" class="d-inline"
+                                              onsubmit="return confirm('هل أنت متأكد من حذف الطالب «@s.FullName» نهائياً؟')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger btn-smooth px-2 py-1" title="حذف">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         }

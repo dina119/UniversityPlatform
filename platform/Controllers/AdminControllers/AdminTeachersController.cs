@@ -3,6 +3,7 @@ using LMS.ViewModels.Admin;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using platform.Models;
 
@@ -62,7 +63,11 @@ namespace LMS.Controllers
         }
 
         // GET /Admin/Teachers/Create
-        public IActionResult Create() => View(new TeacherCreateViewModel());
+        public IActionResult Create() { 
+            ViewBag.Departments = new SelectList(_db.Departments, "Id", "Name");
+
+           return  View(new TeacherCreateViewModel());
+            }
 
         // POST /Admin/Teachers/Create
         [HttpPost]
@@ -78,6 +83,7 @@ namespace LMS.Controllers
                 FullName    = vm.FullName,
                 StudentCode      = vm.Code,
                 PhoneNumber = vm.PhoneNumber,
+                DepartmentId = vm.DepartmentId,
                  Role=UserRole.Teacher
                 
             };

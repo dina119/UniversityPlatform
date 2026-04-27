@@ -3,6 +3,7 @@ using LMS.ViewModels.Admin;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using platform.Models;
 
@@ -88,7 +89,15 @@ namespace LMS.Controllers
         }
 
         // ?? GET: Create ???????????????????????????????????????
-        public IActionResult Create() => View(new StudentCreateViewModel());
+        [HttpGet]
+public IActionResult Create()
+{
+    // ????? ??????? ?? ?????? ??? ??????? ?? ??? ViewBag
+    // ?????? ?? ???? ??????? ???? ???? Departments
+    ViewBag.Departments = new SelectList(_context.Departments, "Id", "Name");
+    
+    return View(new StudentCreateViewModel());
+}
 
         // ?? POST: Create ?????????????????????????????????????
         [HttpPost]
@@ -103,7 +112,8 @@ namespace LMS.Controllers
                 Email = vm.Email,
                 FullName = vm.FullName,
                 StudentCode = vm.Code,
-                PhoneNumber = vm.PhoneNumber
+                PhoneNumber = vm.PhoneNumber,
+                 DepartmentId = vm.DepartmentId,
             };
 
             var result = await _userManager.CreateAsync(user, vm.Password);
@@ -138,6 +148,7 @@ namespace LMS.Controllers
                 FullName = user.FullName,
                 Code = user.StudentCode,
                 Department = user.Department,
+               
                 Email = user.Email ?? "",
                 PhoneNumber = user.PhoneNumber
             });

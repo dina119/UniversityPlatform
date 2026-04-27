@@ -47,6 +47,9 @@ namespace LMS.ViewModels.Admin
         [Phone]
         [Display(Name = "رقم الهاتف")]
         public string? PhoneNumber { get; set; }
+
+        [Required(ErrorMessage = "الرجاء اختيار القسم")]
+        public int DepartmentId { get; set; }
     }
 
     // ── Edit ─────────────────────────────────────────────────────────────────
