@@ -439,11 +439,11 @@
 
                     <!-- Email -->
                     <div class="field">
-                        <label asp-for="StudentCode" class="field-label">رقم القيد</label>
+                        <label asp-for="StudentCode" class="field-label">  رقم القيد / رقم الوظيفى</label>
                         <div class="input-wrap">
                             <span class="input-icon"></span>
                             <input asp-for="StudentCode" class="field-input" type="text"
-                                   placeholder="ادخل رقم القيد مثل 12324" />
+                                   placeholder="ادخل رقم القيد/الرقم الوظيفى مثل 12324" />
                         </div>
                         <span asp-validation-for="StudentCode" class="field-error"></span>
                     </div>
@@ -468,26 +468,14 @@
                             <input asp-for="RememberMe" class="check-input" type="checkbox" />
                             تذكرني
                         </label>
-                        <a asp-action="ForgotPassword" asp-controller="Account" class="forgot-link">
-                            نسيت كلمة المرور؟
-                        </a>
+                    
                     </div>
 
                     <!-- Submit -->
                     <button type="submit" class="btn-submit">تسجيل الدخول</button>
                 </form>
 
-                <div class="divider">
-                    <div class="divider-line"></div>
-                    <span class="divider-text">أو</span>
-                    <div class="divider-line"></div>
-                </div>
-
-                <p class="auth-footer">
-                    ليس لديك حساب؟
-                    <a asp-action="Register" asp-controller="Account">أنشئ حساباً الآن</a>
-                </p>
-
+           
             </div>
         </div>
     </div>
