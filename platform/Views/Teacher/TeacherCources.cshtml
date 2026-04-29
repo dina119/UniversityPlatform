@@ -8,6 +8,11 @@
 
 
 <!-- My Courses -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert--success">✅ @TempData["Success"]</div>
+}
+
 <h3 class="section-title">موادي الدراسية</h3>
 
 @if (!Model.Any())
@@ -22,44 +27,100 @@ else
     <div class="grid">
         @foreach (var course in Model)
         {
-            var color = colors[ci % colors.Length]; ci++;
-            var pending = course.Enrollments.Count; // placeholder for pending reviews
             <div class="course-card">
-                <div class="course-card__banner" style="background:@color;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none"
-                         viewBox="0 0 24 24" stroke="white" stroke-width="1.4">
+
+                <a asp-action="CourseDetails"
+                   asp-route-id="@course.Id"
+                   class="course-card__banner"
+                   title="فتح تفاصيل المادة">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="none"
+                         viewBox="0 0 24 24" stroke="#8E9EAB" stroke-width="1.2" opacity="0.9">
                         <path stroke-linecap="round" stroke-linejoin="round"
-                              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13
-                                     C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13
+                              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3
+                                     6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13
                                      C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13
                                      C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                     </svg>
-                </div>
+                </a>
+
+
                 <div class="course-card__body">
-                    <h4 class="course-card__title">@course.Title</h4>
+
+                    <a asp-action="CourseDetails"
+                       asp-route-id="@course.Id"
+                       class="course-card__title-link">
+                        <h4 class="course-card__title">@course.Title</h4>
+                    </a>
+
                     <div class="course-card__row">
-                        <span>الطلاب</span>
-                        <span>@course.Enrollments.Count</span>
+                        <span class="detail-label">الطلاب</span>
+                        <span class="detail-value">@course.Enrollments.Count</span>
                     </div>
+
                     <div class="course-card__row">
-                        <span>الملفات</span>
-                        <span class="badge-pill" style="background:@color20(color);">@course.Contents.Count</span>
+                        <span class="detail-label">الملفات المرفوعة</span>
+                        <span class="detail-value badge-warning">@course.Contents.Count</span>
                     </div>
-                  
-                 
-                 
+
                     <div class="course-card__row">
-                        <span>كود الانضمام</span>
-                        <code class="join-code">@course.JoinCode</code>
+                        <span class="detail-label">كود الانضمام</span>
+                        <div class="code-container"
+                             data-code="@course.JoinCode"
+                             onclick="copyCode(this)">
+                            <code class="detail-value text-muted">@course.JoinCode</code>
+                            <button type="button" class="copy-btn" title="نسخ الكود">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                     fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2
+                                                 m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0
+                                                 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                            </button>
+                        </div>
                     </div>
-                    <a asp-action="CourseDetails" asp-route-id="@course.Id"
-                       class="course-card__btn">إدارة المادة</a>
+
                 </div>
+
+
+                <div class="course-card__footer">
+
+                    <a asp-action="EditCourse"
+                       asp-route-id="@course.Id"
+                       class="card-btn card-btn--edit">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none"
+                             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5
+                                         m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        تعديل
+                    </a>
+
+                    <form asp-action="DeleteCourse"
+                          asp-route-id="@course.Id"
+                          method="post"
+                          class="delete-form">
+                        @Html.AntiForgeryToken()
+                        <button type="submit"
+                                class="card-btn card-btn--delete"
+                                onclick="return confirm('هل أنت متأكد من حذف مادة «@course.Title»؟')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none"
+                                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0
+                                             01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16" />
+                            </svg>
+                            حذف
+                        </button>
+                    </form>
+
+                </div>
+
             </div>
         }
     </div>
 }
-</div>
 
 @functions {
     // Lighten color for badge background (simple approach)
@@ -79,192 +140,299 @@ else
         padding: 2rem 1.5rem;
     }
 
-    /* Welcome */
-    .welcome {
-        margin-bottom: 1.75rem;
+
+
+
+    .create-course-card {
+        background: #1A365D;
+        border: none;
     }
 
-    .welcome__title {
-        font-size: 1.75rem;
-        font-weight: 700;
-        color: #0F172A;
-        margin: 0 0 .25rem;
+        .create-course-card:hover {
+            background: #254078;
+        }
+
+    .text-white {
+        color: #ffffff !important;
     }
 
-    .welcome__sub {
-        color: #64748B;
-        margin: 0;
+    /* ─── Section Title ─── */
+    .section-title {
+        font-size: 1.7rem;
+        font-weight: 710;
+        color: #101828;
+        margin: 3.7rem 0 3.2rem;
+        text-align: right;
     }
 
-    /* Stats */
-    .stats {
+
+    /* ─── Alert ─── */
+    .alert {
+        padding: 1rem 1.2rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .alert--success {
+        background: #ECFDF3;
+        color: #15803D;
+        border: 1px solid #BBF7D0;
+    }
+
+    /* ─── Grid ─── */
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        row-gap: 2rem;
+        width: 100%;
+        margin-bottom: 4rem;
+        align-items: stretch;
+    }
+
+    /* ─── Course Card ─── */
+    .course-card {
         display: flex;
-        gap: 1rem;
-        margin-bottom: 2rem;
-        flex-wrap: wrap;
-    }
-
-    .stat-card {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
+        flex-direction: column;
         background: #fff;
-        border-radius: 14px;
-        padding: 1.1rem 1.4rem;
-        box-shadow: 0 1px 5px rgba(0,0,0,.08);
-        flex: 1;
-        min-width: 200px;
-        text-decoration: none;
-        color: inherit;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        height: 100%;
     }
 
-    .stat-card--cta {
-        background: linear-gradient(135deg,#2563EB,#7C3AED);
-        box-shadow: 0 4px 14px rgba(37,99,235,.35);
-        cursor: pointer;
-    }
+        .course-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px -3px rgba(0,0,0,0.1);
+        }
 
-    .stat-card__icon {
-        width: 46px;
-        height: 46px;
-        border-radius: 50%;
+    /* Banner is now the <a> */
+    .course-card__banner {
+        height: 130px;
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
+        background: #E2E8F0;
+        text-decoration: none;
+        transition: filter 0.2s;
     }
 
-    .stat-card__n {
-        font-size: 1.45rem;
-        font-weight: 700;
-        color: #0F172A;
-    }
+        .course-card__banner:hover {
+            filter: brightness(0.95);
+        }
 
-    .stat-card__l {
-        font-size: .85rem;
-        color: #64748B;
-    }
-
-    /* Alert */
-    .alert {
-        padding: .9rem 1.2rem;
-        border-radius: 10px;
-        margin-bottom: 1.25rem;
-        font-size: .95rem;
-    }
-
-    .alert--success {
-        background: #DCFCE7;
-        color: #15803D;
-    }
-
-    /* Section */
-    .section-title {
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: #0F172A;
-        margin: 0 0 1rem;
-    }
-
-    /* Grid */
-    .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill,minmax(290px,1fr));
-        gap: 1.25rem;
-    }
-
-    /* Course Card */
-    .course-card {
-        background: #fff;
-        border-radius: 16px;
-        overflow: hidden;
-        box-shadow: 0 2px 8px rgba(0,0,0,.08);
-    }
-
-    .course-card__banner {
-        height: 140px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
+    /* Body */
     .course-card__body {
-        padding: 1.2rem;
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+
+    /* Title link */
+    .course-card__title-link {
+        text-decoration: none;
+        display: block;
+        margin-bottom: 1.3rem;
     }
 
     .course-card__title {
-        font-size: 1.05rem;
+        font-size: 1.5rem;
         font-weight: 700;
-        color: #0F172A;
-        margin: 0 0 .9rem;
+        color: #101828;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: color 0.15s;
+    }
+
+    .course-card__title-link:hover .course-card__title {
+        color: #335495;
     }
 
     .course-card__row {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: .45rem 0;
+        padding: 0.6rem 0;
         border-bottom: 1px solid #F1F5F9;
-        font-size: .9rem;
-        color: #475569;
     }
 
-        .course-card__row:last-of-type {
-            border: none;
+        .course-card__row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
         }
 
-    .badge-pill {
-        padding: .15rem .65rem;
-        border-radius: 99px;
-        font-size: .8rem;
-        font-weight: 700;
-        color: #fff;
-        background: #2563EB;
+    .detail-label {
+        font-size: 0.9rem;
+        color: #64748B;
+        font-weight: 500;
     }
 
-    .join-code {
-        background: #F1F5F9;
-        padding: .15rem .55rem;
+    .detail-value {
+        font-size: 0.9rem;
+        color: #1E293B;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    /* Copy code */
+    .code-container {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #F8FAFC;
+        padding: 0.2rem 0.5rem;
         border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+        .code-container:hover {
+            background: #E2E8F0;
+        }
+
+    .text-muted {
+        color: #64748B;
         font-family: monospace;
-        font-size: .85rem;
-        color: #2563EB;
         letter-spacing: 1px;
     }
 
-    .course-card__btn {
-        display: block;
-        text-align: center;
-        margin-top: 1rem;
-        background: #EFF6FF;
-        color: #2563EB;
-        padding: .55rem;
-        border-radius: 9px;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: .9rem;
-        transition: background .2s;
+    .copy-btn {
+        background: none;
+        border: none;
+        color: #64748B;
+        cursor: pointer;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
-        .course-card__btn:hover {
-            background: #DBEAFE;
+    .code-container:hover .copy-btn {
+        color: #335495;
+    }
+
+    .badge-warning {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #FFF7ED;
+        color: #D97706;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        min-width: 24px;
+    }
+
+    /* ─── Card Footer ─── */
+    .course-card__footer {
+        display: flex;
+        gap: 0.6rem;
+        padding: 0.85rem 1.5rem 1.1rem;
+        border-top: 1px solid #F1F5F9;
+    }
+
+    /* form invisible in flex flow — button participates directly */
+    .delete-form {
+        display: contents;
+    }
+
+    /* Shared button */
+    .card-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.5rem 0;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        text-decoration: none;
+        transition: background 0.18s, transform 0.15s, box-shadow 0.18s;
+        flex: 1;
+        min-width: 0;
+    }
+
+        .card-btn:hover {
+            transform: translateY(-1px);
         }
 
-    /* Empty */
+        .card-btn:active {
+            transform: translateY(0);
+        }
+
+    .card-btn--edit {
+        background: #EFF6FF;
+        color: #335495;
+        border: 1.5px solid #BFDBFE;
+    }
+
+        .card-btn--edit:hover {
+            background: #DBEAFE;
+            box-shadow: 0 2px 8px rgba(51,84,149,0.15);
+        }
+
+    .card-btn--delete {
+        background: #FEF2F2;
+        color: #DC2626;
+        border: 1.5px solid #FECACA;
+    }
+
+        .card-btn--delete:hover {
+            background: #FEE2E2;
+            box-shadow: 0 2px 8px rgba(220,38,38,0.15);
+        }
+
+    /* ─── Empty State ─── */
     .empty {
         text-align: center;
-        color: #94A3B8;
+        color: #64748B;
         padding: 4rem;
+        background: #fff;
+        border-radius: 16px;
+        border: 1px dashed #CBD5E1;
     }
 
     .btn-cta {
         display: inline-block;
-        background: #2563EB;
+        background: #335495;
         color: #fff;
-        padding: .6rem 1.5rem;
-        border-radius: 9px;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
         text-decoration: none;
         font-weight: 600;
-        margin-top: .75rem;
+        margin-top: 1rem;
+        transition: background 0.2s;
     }
+
+        .btn-cta:hover {
+            background: #254078;
+        }
+
+    /* ─── Responsive ─── */
+    @@media (max-width: 992px) {
+        .grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .dash {
+            padding: 1.5rem;
+        }
+
+        .stats-grid {
+            flex-direction: column;
+        }
 </style>

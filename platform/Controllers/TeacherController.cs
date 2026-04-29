@@ -262,29 +262,90 @@ public async Task<IActionResult> ExportStudentsToExcel(int id)
             return RedirectToAction(nameof(CourseDetails), new { id = courseId });
         }
  
-        // ── POST /Teacher/DeleteContent/5 ─────────────────────────────
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteContent(int id)
-        {
-            var content = await _context.CourseContents
-                .Include(c => c.Course)
-                .FirstOrDefaultAsync(c => c.Id == id);
- 
-            if (content == null) return NotFound();
- 
-            // Delete physical file
-            var fullPath = Path.Combine(_env.WebRootPath, content.FilePath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-            if (System.IO.File.Exists(fullPath))
-                System.IO.File.Delete(fullPath);
- 
-            _context.CourseContents.Remove(content);
-            await _context.SaveChangesAsync();
- 
-            TempData["Success"] = "تم حذف الملف.";
-            return RedirectToAction(nameof(CourseDetails), new { id = content.CourseId });
-        }
- 
+     // ═══════════════════════════════════════════════════════════════
+// ADD to TeacherController.cs  — only new / fixed methods shown
+// ═══════════════════════════════════════════════════════════════
+
+// ── GET /Teacher/EditCourse/{id} ──────────────────────────────
+public async Task<IActionResult> EditCourse(int id)
+{
+    var teacher = await _userManager.GetUserAsync(User);
+    if (teacher is null) return Challenge();
+
+    var course = await _context.Courses
+        .AsNoTracking()
+        .FirstOrDefaultAsync(c => c.Id == id && c.TeacherId == teacher.Id);
+
+    if (course is null) return NotFound();
+
+    var vm = new EditCourseViewModel
+    {
+        Id          = course.Id,
+        Title       = course.Title,
+        Description = course.Description,
+        CreditHours = course.CreditHours
+    };
+
+    return View(vm);
+}
+
+// ── POST /Teacher/EditCourse/{id} ─────────────────────────────
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> EditCourse(int id, EditCourseViewModel model)
+{
+    // Guard: route id must match model id
+    if (id != model.Id) return BadRequest();
+
+    if (!ModelState.IsValid)
+        return View(model);
+
+    var teacher = await _userManager.GetUserAsync(User);
+    if (teacher is null) return Challenge();
+
+    // Always re-fetch from DB; never trust client-submitted entity
+    var course = await _context.Courses
+        .FirstOrDefaultAsync(c => c.Id == id && c.TeacherId == teacher.Id);
+
+    if (course is null) return NotFound();
+
+    // Apply only the editable fields
+    course.Title       = model.Title.Trim();
+    course.Description = model.Description?.Trim();
+    course.CreditHours = model.CreditHours;
+
+    await _context.SaveChangesAsync();
+
+    TempData["Success"] = $"تم تعديل المادة \"{course.Title}\" بنجاح.";
+    return RedirectToAction(nameof(Index));
+}
+
+// ── POST /Teacher/DeleteCourse/{id} ───────────────────────────
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> DeleteCourse(int id)
+{
+    var teacher = await _userManager.GetUserAsync(User);
+    if (teacher is null) return Challenge();
+
+    var course = await _context.Courses
+        .Include(c => c.Contents)
+        .Include(c => c.Enrollments)
+        .FirstOrDefaultAsync(c => c.Id == id && c.TeacherId == teacher.Id);
+
+    if (course is null) return NotFound();
+
+    // Delete physical files folder for this course
+    var folderPath = Path.Combine(_env.WebRootPath, "uploads", id.ToString());
+    if (Directory.Exists(folderPath))
+        Directory.Delete(folderPath, recursive: true);
+
+    _context.Courses.Remove(course);   // cascades Contents & Enrollments via EF config
+    await _context.SaveChangesAsync();
+
+    TempData["Success"] = $"تم حذف المادة \"{course.Title}\" بنجاح.";
+    return RedirectToAction(nameof(Index));
+}
         // ── Helpers ───────────────────────────────────────────────────
         private static string GenerateJoinCode() =>
             Guid.NewGuid().ToString("N")[..8].ToUpper();

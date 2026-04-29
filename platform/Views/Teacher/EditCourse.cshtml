@@ -1,0 +1,354 @@
+﻿@model platform.ViewModels.EditCourseViewModel
+@{
+    ViewData["Title"] = "تعديل المادة";
+    Layout = "~/Views/Shared/_TeacherLayout.cshtml";
+}
+
+<div class="edit-wrapper" dir="rtl">
+
+    <div class="edit-card">
+
+      
+        <div class="edit-card__header">
+            <div class="header-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5
+                             m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+            </div>
+            <div>
+                <h2 class="edit-card__title">تعديل المادة</h2>
+                <p class="edit-card__subtitle">قم بتحديث بيانات المادة الدراسية</p>
+            </div>
+        </div>
+
+     
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="validation-summary">
+                <span class="vs-icon">⚠️</span>
+                <div asp-validation-summary="ModelOnly" class="vs-text"></div>
+            </div>
+        }
+
+
+        <form asp-action="EditCourse" asp-route-id="@Model.Id" method="post" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group">
+                <label asp-for="Title" class="form-label">
+                    <span class="label-icon">📘</span> عنوان المادة
+                </label>
+                <input asp-for="Title"
+                       class="form-input"
+                       placeholder="مثال: مقدمة في علم الحاسوب" />
+                <span asp-validation-for="Title" class="field-error"></span>
+            </div>
+
+
+            <div class="form-group">
+                <label asp-for="Description" class="form-label">
+                    <span class="label-icon">📝</span> وصف المادة
+                    <span class="optional-badge">اختياري</span>
+                </label>
+                <textarea asp-for="Description"
+                          class="form-input form-textarea"
+                          rows="4"
+                          placeholder="أضف وصفاً مختصراً للمادة..."></textarea>
+                <span asp-validation-for="Description" class="field-error"></span>
+            </div>
+
+
+            <div class="form-group">
+                <label asp-for="CreditHours" class="form-label">
+                    <span class="label-icon">⏱️</span> عدد الساعات المعتمدة
+                </label>
+                <input asp-for="CreditHours"
+                       type="number"
+                       class="form-input form-input--narrow"
+                       min="1" max="12"
+                       placeholder="3" />
+                <span asp-validation-for="CreditHours" class="field-error"></span>
+            </div>
+
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none"
+                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    حفظ التعديلات
+                </button>
+
+                <a asp-action="TeacherCources" class="btn btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none"
+                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    إلغاء
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+
+
+<style>
+    /* ── Layout ── */
+    .edit-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 80vh;
+        padding: 2.5rem 1.5rem;
+        font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+        background: #F8F9FC;
+    }
+
+    /* ── Card ── */
+    .edit-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.07);
+        border: 1px solid #E2E8F0;
+        width: 100%;
+        max-width: 520px;
+        overflow: hidden;
+        animation: slideIn 0.3s ease;
+    }
+
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ── Header ── */
+    .edit-card__header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.75rem 2rem;
+        background: linear-gradient(135deg, #1A365D 0%, #335495 100%);
+        color: #fff;
+    }
+
+    .header-icon {
+        width: 48px;
+        height: 48px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .edit-card__title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin: 0 0 0.2rem;
+        color: #fff;
+    }
+
+    .edit-card__subtitle {
+        font-size: 0.83rem;
+        color: rgba(255, 255, 255, 0.75);
+        margin: 0;
+    }
+
+    /* ── Validation Summary ── */
+    .validation-summary {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        margin: 1.5rem 2rem 0;
+        background: #FEF2F2;
+        border: 1px solid #FECACA;
+        border-radius: 10px;
+        padding: 0.9rem 1rem;
+        font-size: 0.875rem;
+        color: #B91C1C;
+    }
+
+    .vs-icon {
+        flex-shrink: 0;
+    }
+
+    .vs-text ul {
+        margin: 0;
+        padding-right: 1rem;
+    }
+
+    /* ── Form ── */
+    form {
+        padding: 1.75rem 2rem 2rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.4rem;
+    }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+    }
+
+    .label-icon {
+        font-style: normal;
+    }
+
+    .optional-badge {
+        margin-right: auto;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #9CA3AF;
+        background: #F3F4F6;
+        padding: 1px 8px;
+        border-radius: 20px;
+    }
+
+    /* Inputs */
+    .form-input {
+        width: 100%;
+        padding: 0.65rem 0.9rem;
+        border: 1.5px solid #D1D5DB;
+        border-radius: 10px;
+        font-size: 0.92rem;
+        font-family: inherit;
+        color: #111827;
+        background: #FAFAFA;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+        .form-input:focus {
+            border-color: #335495;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(51, 84, 149, 0.12);
+        }
+
+        .form-input.input-validation-error {
+            border-color: #EF4444;
+            background: #FFF5F5;
+        }
+
+            .form-input.input-validation-error:focus {
+                box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+            }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-input--narrow {
+        max-width: 130px;
+    }
+
+    .field-error {
+        display: block;
+        margin-top: 0.35rem;
+        font-size: 0.8rem;
+        color: #DC2626;
+        font-weight: 500;
+    }
+
+    /* ── Actions ── */
+    .form-actions {
+        display: flex;
+        gap: 0.85rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.65rem 1.4rem;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        text-decoration: none;
+        transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+    .btn-primary {
+        background: #335495;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(51, 84, 149, 0.25);
+    }
+
+        .btn-primary:hover {
+            background: #254078;
+            box-shadow: 0 4px 12px rgba(51, 84, 149, 0.35);
+        }
+
+    .btn-secondary {
+        background: #F1F5F9;
+        color: #475569;
+        border: 1.5px solid #E2E8F0;
+    }
+
+        .btn-secondary:hover {
+            background: #E2E8F0;
+            color: #1E293B;
+        }
+
+    /* ── Responsive ── */
+    @@media (max-width: 600px) {
+        .edit-wrapper {
+            padding: 1.5rem 1rem;
+            align-items: flex-start;
+        }
+
+        form {
+            padding: 1.25rem 1.25rem 1.5rem;
+        }
+
+        .edit-card__header {
+            padding: 1.25rem 1.25rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+

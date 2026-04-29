@@ -4,10 +4,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace LMS.ViewModels
 {
-    // ──────────────────────────────
-    // Register
-    // ──────────────────────────────
-
 
     // ──────────────────────────────
     // Login
@@ -15,16 +11,19 @@ namespace LMS.ViewModels
     public class LoginViewModel
     {
         
+         [Required]
+        public UserRole Role { get; set; }
 
-         [Required(ErrorMessage ="رقم القيد مطلوب")]
-        [Display(Name = "رقم القيد")]
-        public string StudentCode { get; set; } = string.Empty;
-        [Required(ErrorMessage = "كلمة المرور مطلوبة")]
+        // للطالب
+        public string? StudentCode { get; set; }
+
+        // للمدرس / الادمن
+        public string? Email { get; set; }
+
+        [Required]
         [DataType(DataType.Password)]
-        [Display(Name = "كلمة المرور")]
-        public string Password { get; set; } = string.Empty;
+        public string Password { get; set; }
 
-        [Display(Name = "تذكرني")]
         public bool RememberMe { get; set; }
     }
 }

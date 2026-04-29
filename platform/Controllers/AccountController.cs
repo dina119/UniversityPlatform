@@ -1,4 +1,4 @@
-using LMS.Data;
+
 using LMS.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -9,6 +9,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using LMS.Data;
 
 namespace LMS.Controllers
 {
@@ -36,53 +37,83 @@ namespace LMS.Controllers
         // ──────────────────────────────
         // GET: /Account/Login
         // ──────────────────────────────
-        [HttpGet]
-        public IActionResult Login(string? returnUrl = null)
-        {
-            ViewData["ReturnUrl"] = returnUrl;
-            return View();
-        }
+[HttpGet]
+public IActionResult Login(string? returnUrl = null)
+{
+    ViewData["ReturnUrl"] = returnUrl;
+    return View(new LoginViewModel());
+}
 
-        // ──────────────────────────────
-        // POST: /Account/Login
-        // ──────────────────────────────
         [HttpPost]
 [ValidateAntiForgeryToken]
 public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
 {
     ViewData["ReturnUrl"] = returnUrl;
 
+    // 1. تنظيف الـ ModelState بناءً على نوع المستخدم عشان الفورم متترفضش
+    if (model.Role == UserRole.Student)
+    {
+        ModelState.Remove("Email");
+    }
+    else if (model.Role == UserRole.Teacher || model.Role == UserRole.Admin)
+    {
+        ModelState.Remove("StudentCode");
+    }
+
     if (!ModelState.IsValid)
         return View(model);
 
-    var user = _userManager.Users
-        .FirstOrDefault(u => u.StudentCode == model.StudentCode);
+    ApplicationUser? user = null;
 
+    // 2. البحث عن المستخدم في الجدول الواحد
+    if (model.Role == UserRole.Student)
+    {
+        if (string.IsNullOrEmpty(model.StudentCode))
+        {
+            ModelState.AddModelError("", "ادخل رقم القيد");
+            return View(model);
+        }
+
+        // طالب: نبحث بالكود ونتأكد إن الـ Role بتاعه طالب فعلاً
+        user = _userManager.Users.FirstOrDefault(u => u.StudentCode == model.StudentCode && u.Role == model.Role);
+    }
+    else if (model.Role == UserRole.Teacher || model.Role == UserRole.Admin)
+    {
+        if (string.IsNullOrEmpty(model.Email))
+        {
+            ModelState.AddModelError("", "ادخل البريد الإلكتروني");
+            return View(model);
+        }
+
+        // معلم أو مشرف: نبحث بالإيميل ونتأكد إن الـ Role بتاعه مطابق للاختيار
+        user = _userManager.Users.FirstOrDefault(u => u.Email == model.Email && u.Role == model.Role);
+    }
+
+    // 3. لو المستخدم مش موجود أو اختار Role غير اللي متسجل بيه
     if (user == null)
     {
-        ModelState.AddModelError("", "كود الطالب أو كلمة المرور غير صحيحة");
+        ModelState.AddModelError("", "بيانات تسجيل الدخول غير صحيحة");
         return View(model);
     }
 
-  
-
+    // 4. التحقق من كلمة المرور
     var isValid = await _userManager.CheckPasswordAsync(user, model.Password);
 
     if (!isValid)
     {
-        ModelState.AddModelError("", "كود الطالب أو كلمة المرور غير صحيحة");
+        ModelState.AddModelError("", "بيانات تسجيل الدخول غير صحيحة");
         return View(model);
     }
 
+    // ✅ تسجيل الدخول
     await _signInManager.SignInAsync(user, model.RememberMe);
 
+    // 🔁 التوجيه
     if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
         return Redirect(returnUrl);
 
     return RedirectByRole(user.Role);
-}
-
-        // ──────────────────────────────
+}       // ──────────────────────────────
         // POST: /Account/Logout
         // ──────────────────────────────
         [HttpPost] // يفضل دائماً أن يكون Logout من نوع POST لأسباب أمنية
