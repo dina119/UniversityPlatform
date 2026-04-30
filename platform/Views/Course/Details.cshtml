@@ -6,14 +6,14 @@
 
 <div class="details-wrapper" dir="rtl">
 
-    <a asp-action="Index" class="back-link">← العودة إلى قائمة المواد</a>
+    <a asp-action="Index" class="back-link">← العودة إلى قائمة المقررات</a>
 
     <!-- Header -->
     <div class="course-header">
         <div>
             <h1 class="course-header__title">@Model.Title</h1>
             <p class="course-header__teacher">
-                أستاذ المادة: <strong>@(Model.Teacher?.FullName ?? "—")</strong>
+                أستاذ المقرر: <strong>@(Model.Teacher?.FullName ?? "—")</strong>
             </p>
         </div>
         <div class="join-code-box">
@@ -38,7 +38,7 @@
     @if (!string.IsNullOrWhiteSpace(Model.Description))
     {
         <div class="section-card">
-            <h2 class="section-card__title">وصف المادة</h2>
+            <h2 class="section-card__title">وصف المقرر</h2>
             <p class="section-card__text">@Model.Description</p>
         </div>
     }

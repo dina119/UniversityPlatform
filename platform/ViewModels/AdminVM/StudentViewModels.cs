@@ -72,9 +72,8 @@ namespace LMS.ViewModels.Admin
         [Display(Name = "رقم الطالب")]
         public string? Code { get; set; }
 
-        [MaxLength(100)]
-        [Display(Name = "القسم")]
-        public Department? Department { get; set; }
+        [Display(Name = "القسم الأكاديمي")]
+        public string Department { get; set; } // يجب أن تكون string
 
         [Required(ErrorMessage = "البريد الإلكتروني مطلوب.")]
         [EmailAddress]

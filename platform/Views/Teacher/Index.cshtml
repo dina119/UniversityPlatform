@@ -70,7 +70,7 @@
                 </svg>
             </div>
             <div class="stat-info">
-                <span class="stat-number text-white" style="font-size:1.18rem;">إنشاء فصل</span>
+                <span class="stat-number text-white" style="font-size:1.18rem;">إنشاء مقرر دراسى</span>
             </div>
         </a>
 
@@ -81,13 +81,13 @@
         <div class="alert alert--success">✅ @TempData["Success"]</div>
     }
 
-    <h3 class="section-title">موادي الدراسية</h3>
+    <h3 class="section-title">مقرراتى الدراسية</h3>
 
     @if (!Model.Courses.Any())
     {
         <div class="empty">
-            <p>لم تُنشئ أي مادة بعد.</p>
-            <a asp-action="CreateCourse" class="btn-cta">+ إنشاء أول مادة</a>
+            <p>لم تُنشئ أي مقرر بعد.</p>
+            <a asp-action="CreateCourse" class="btn-cta">+ إنشاء أول مقرر</a>
         </div>
     }
     else
@@ -100,7 +100,7 @@
                     <a asp-action="CourseDetails"
                        asp-route-id="@course.Id"
                        class="course-card__banner"
-                       title="فتح تفاصيل المادة">
+                       title="فتح تفاصيل المقرر">
                         <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="none"
                              viewBox="0 0 24 24" stroke="#8E9EAB" stroke-width="1.2" opacity="0.9">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -172,7 +172,7 @@
                                 @Html.AntiForgeryToken()
                                 <button type="submit"
                                         class="card-btn card-btn--delete"
-                                        onclick="return confirm('هل أنت متأكد من حذف مادة «@course.Title»؟')">
+                                        onclick="return confirm('هل أنت متأكد من حذف المقرر «@course.Title»؟')">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none"
                                          viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -398,7 +398,7 @@
 
     /* Body */
     .course-card__body {
-        padding: 1.25rem 1.5rem;
+        padding: 0.5rem 1.5rem;
         display: flex;
         flex-direction: column;
         flex-grow: 1;
@@ -408,7 +408,7 @@
     .course-card__title-link {
         text-decoration: none;
         display: block;
-        margin-bottom: 1.3rem;
+        margin-bottom: 0.5rem
     }
 
     .course-card__title {

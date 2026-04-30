@@ -1,6 +1,6 @@
 @model LMS.ViewModels.Admin.EnrollmentCreateViewModel
 @{
-    ViewData["Title"] = "تسجيل طالب في مادة";
+    ViewData["Title"] = "تسجيل طالب في مقرر";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
@@ -11,7 +11,7 @@
             <a href="/Admin/Enrollments" class="btn btn-sm btn-outline-secondary rounded-2">
                 <i class="bi bi-arrow-left"></i>
             </a>
-            <h5 class="mb-0 fw-semibold">تسجيل طالب في مادة</h5>
+            <h5 class="mb-0 fw-semibold">تسجيل طالب في مقرر</h5>
         </div>
 
         <div class="card panel">
@@ -33,7 +33,7 @@
                     <div class="mb-3">
                         <label asp-for="CourseId" class="form-label"></label>
                         <select asp-for="CourseId" asp-items="Model.Courses" class="form-select">
-                            <option value="">— اختر المادة —</option>
+                            <option value="">— اختر المقرر —</option>
                         </select>
                         <span asp-validation-for="CourseId" class="text-danger small"></span>
                     </div>

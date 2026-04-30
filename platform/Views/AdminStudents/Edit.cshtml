@@ -4,17 +4,70 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<div class="row justify-content-center">
+<style>
+    /* توحيد الثيم مع باقي النظام */
+    .form-card {
+        border: 1px solid #eaedf1;
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        background-color: #fff;
+    }
+
+    /* تأثيرات الأزرار */
+    .btn-smooth {
+        transition: all 0.2s ease-in-out;
+        font-weight: 500;
+        border-radius: 6px;
+    }
+
+    .btn-primary-minimal {
+        background-color: #1e3a8a;
+        color: #fff;
+        border: 1px solid #1e3a8a;
+    }
+
+        .btn-primary-minimal:hover {
+            transform: translateY(-2px);
+            background-color: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+    .btn-outline-minimal {
+        background-color: #fff;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+    }
+
+        .btn-outline-minimal:hover {
+            transform: translateY(-2px);
+            background-color: #f8fafc;
+            color: #1e3a8a;
+            border-color: #94a3b8;
+        }
+
+    /* تنسيق الحقول */
+    .form-control, .form-select {
+        border-color: #cbd5e1;
+        box-shadow: none !important;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #1e3a8a;
+        }
+</style>
+
+<div class="row justify-content-center mt-3">
     <div class="col-lg-7 col-xl-6">
 
         <div class="d-flex align-items-center gap-2 mb-4">
-            <a href="/Admin/Students" class="btn btn-sm btn-outline-secondary rounded-2">
-                <i class="bi bi-arrow-left"></i>
+            <a href="/Admin/Students" class="btn btn-sm btn-outline-minimal btn-smooth rounded-2 px-2 py-1" title="عودة">
+                <i class="bi bi-arrow-right"></i>
             </a>
-            <h5 class="mb-0 fw-semibold">تعديل بيانات الطالب</h5>
+            <h5 class="mb-0 fw-bold text-dark">تعديل بيانات الطالب</h5>
         </div>
 
-        <div class="card panel">
+        <div class="card form-card border-0">
             <div class="card-body p-4">
                 <form asp-controller="AdminStudents" asp-action="Edit" asp-route-id="@Model.Id" method="post">
                     @Html.AntiForgeryToken()
@@ -25,42 +78,49 @@
 
                     <div class="row g-3">
                         <div class="col-12">
-                            <label asp-for="FullName" class="form-label"></label>
-                            <input asp-for="FullName" class="form-control" />
+                            <label asp-for="FullName" class="form-label text-muted small fw-bold mb-2"></label>
+                            <input asp-for="FullName" class="form-control py-2" />
                             <span asp-validation-for="FullName" class="text-danger small"></span>
                         </div>
+
                         <div class="col-md-6">
-                            <label asp-for="Code" class="form-label"></label>
-                            <input asp-for="Code" class="form-control" />
+                            <label asp-for="Code" class="form-label text-muted small fw-bold mb-2"></label>
+                            <input asp-for="Code" class="form-control py-2" dir="ltr" />
                             <span asp-validation-for="Code" class="text-danger small"></span>
                         </div>
+
+                        <!-- تعديل حقل القسم ليصبح قائمة منسدلة -->
                         <div class="col-md-6">
-                            <label asp-for="Department" class="form-label"></label>
-                            <input asp-for="Department" class="form-control" />
+                            <label asp-for="Department" class="form-label text-muted small fw-bold mb-2"></label>
+                            <select asp-for="Department" class="form-select py-2" asp-items="ViewBag.Departments">
+                                <option value="">-- اختر القسم --</option>
+                            </select>
                             <span asp-validation-for="Department" class="text-danger small"></span>
                         </div>
+
                         <div class="col-md-6">
-                            <label asp-for="Email" class="form-label"></label>
-                            <input asp-for="Email" class="form-control" />
+                            <label asp-for="Email" class="form-label text-muted small fw-bold mb-2"></label>
+                            <input asp-for="Email" class="form-control py-2" dir="ltr" />
                             <span asp-validation-for="Email" class="text-danger small"></span>
                         </div>
                         <div class="col-md-6">
-                            <label asp-for="PhoneNumber" class="form-label"></label>
-                            <input asp-for="PhoneNumber" class="form-control" />
+                            <label asp-for="PhoneNumber" class="form-label text-muted small fw-bold mb-2"></label>
+                            <input asp-for="PhoneNumber" class="form-control py-2" dir="ltr" />
                             <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
                         </div>
                     </div>
 
-                    <div class="alert alert-info border-0 small py-2 mt-3 rounded-2">
-                        <i class="bi bi-info-circle me-1"></i>
+                    <div class="alert alert-info border-0 small py-2 mt-4 mb-0 rounded-2" style="background-color: #f1f5f9; color: #475569;">
+                        <i class="bi bi-info-circle me-1 text-primary"></i>
                         لتغيير كلمة المرور استخدم صفحة إعادة تعيين كلمة المرور.
                     </div>
 
-                    <hr class="my-3" />
+                    <hr class="my-4" style="border-color: #eaedf1;" />
+
                     <div class="d-flex gap-2 justify-content-end">
-                        <a href="/Admin/Students" class="btn btn-outline-secondary">إلغاء</a>
-                        <button type="submit" class="btn btn-danger px-4">
-                            <i class="bi bi-floppy me-1"></i>حفظ التعديلات
+                        <a href="/Admin/Students" class="btn btn-outline-minimal btn-smooth px-4 py-2">إلغاء</a>
+                        <button type="submit" class="btn btn-primary-minimal btn-smooth px-4 py-2">
+                            <i class="bi bi-floppy me-1"></i> حفظ التعديلات
                         </button>
                     </div>
                 </form>
@@ -71,5 +131,7 @@
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

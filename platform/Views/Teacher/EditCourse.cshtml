@@ -1,6 +1,6 @@
 ﻿@model platform.ViewModels.EditCourseViewModel
 @{
-    ViewData["Title"] = "تعديل المادة";
+    ViewData["Title"] = "تعديل المقرر";
     Layout = "~/Views/Shared/_TeacherLayout.cshtml";
 }
 
@@ -19,8 +19,8 @@
                 </svg>
             </div>
             <div>
-                <h2 class="edit-card__title">تعديل المادة</h2>
-                <p class="edit-card__subtitle">قم بتحديث بيانات المادة الدراسية</p>
+                <h2 class="edit-card__title">تعديل المقرر</h2>
+                <p class="edit-card__subtitle">قم بتحديث بيانات المقرر الدراسى </p>
             </div>
         </div>
 
@@ -40,7 +40,7 @@
 
             <div class="form-group">
                 <label asp-for="Title" class="form-label">
-                    <span class="label-icon">📘</span> عنوان المادة
+                    <span class="label-icon">📘</span> عنوان المقرر
                 </label>
                 <input asp-for="Title"
                        class="form-input"
@@ -51,13 +51,13 @@
 
             <div class="form-group">
                 <label asp-for="Description" class="form-label">
-                    <span class="label-icon">📝</span> وصف المادة
+                    <span class="label-icon">📝</span> وصف المقرر
                     <span class="optional-badge">اختياري</span>
                 </label>
                 <textarea asp-for="Description"
                           class="form-input form-textarea"
                           rows="4"
-                          placeholder="أضف وصفاً مختصراً للمادة..."></textarea>
+                          placeholder="أضف وصفاً مختصراً للمقرر..."></textarea>
                 <span asp-validation-for="Description" class="field-error"></span>
             </div>
 

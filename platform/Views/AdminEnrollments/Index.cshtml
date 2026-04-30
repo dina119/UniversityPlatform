@@ -1,12 +1,12 @@
 @model LMS.ViewModels.Admin.EnrollmentListViewModel
 @{
-    ViewData["Title"] = "التسجيل في المواد";
+    ViewData["Title"] = "التسجيل في المقررات";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h5 class="mb-0 fw-semibold">إدارة التسجيل في المواد</h5>
+        <h5 class="mb-0 fw-semibold">إدارة التسجيل في المقررات</h5>
         <small class="text-muted">@Model.Enrollments.Count() سجل</small>
     </div>
     <a asp-controller="AdminEnrollments" asp-action="Create" class="btn btn-info text-white">
@@ -19,9 +19,9 @@
     <div class="card-body py-3 px-4">
         <form method="get" class="row g-2 align-items-end">
             <div class="col-md-5">
-                <label class="form-label">تصفية بالمادة</label>
+                <label class="form-label">تصفية بالمقرر</label>
                 <select name="courseId" class="form-select">
-                    <option value="">كل المواد</option>
+                    <option value="">كل المقررات</option>
                     @foreach (var c in Model.Courses)
                     {
                         <option value="@c.Value"

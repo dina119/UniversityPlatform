@@ -6,11 +6,11 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h5 class="mb-0 fw-semibold">إدارة المواد الدراسية</h5>
+        <h5 class="mb-0 fw-semibold">إدارة المقررات الدراسية</h5>
         <small class="text-muted">@Model.Courses.Count() مادة</small>
     </div>
     <a asp-controller="AdminCourses" asp-action="Create" class="btn btn-warning">
-        <i class="bi bi-plus-lg me-1"></i>إضافة مادة
+        <i class="bi bi-plus-lg me-1"></i>إضافة مقرر
     </a>
 </div>
 
@@ -20,7 +20,7 @@
         {
             <div class="text-center text-muted py-5">
                 <i class="bi bi-book fs-1 d-block mb-2 opacity-25"></i>
-                لا توجد مواد بعد. أضف أول مادة!
+                لا توجد مقررات بعد. أضف أول مقرر!
             </div>
         }
         else
@@ -30,7 +30,7 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>اسم المادة</th>
+                            <th>اسم المقرر</th>
                             <th>الوصف</th>
                             <th>الساعات</th>
                             <th>الأستاذ</th>
@@ -66,7 +66,7 @@
                                     </a>
                                     <form asp-controller="AdminCourses" asp-action="Delete" asp-route-id="@c.Id"
                                           method="post" class="d-inline"
-                                          onsubmit="return confirm('حذف مادة «@c.Name»؟')">
+                                          onsubmit="return confirm('حذف مقرر «@c.Name»؟')">
                                         @Html.AntiForgeryToken()
                                         <button type="submit" class="btn btn-sm btn-outline-danger rounded-2">
                                             <i class="bi bi-trash-fill"></i>

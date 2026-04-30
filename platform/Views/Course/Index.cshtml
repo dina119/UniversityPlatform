@@ -12,7 +12,7 @@
     <div class="welcome-banner">
         <div>
             <h2 class="welcome-title">مرحباً بك، @ViewBag.StudentName!</h2>
-            <p class="welcome-sub">إليك ما يحدث في موادك اليوم.</p>
+            <p class="welcome-sub">إليك ما يحدث في مقرراتك اليوم.</p>
         </div>
     </div>
 
@@ -27,8 +27,8 @@
                 </svg>
             </div>
             <div>
-                <div class="stat-label">الانضمام إلى مادة</div>
-                <div class="stat-sub">أدخل كود المادة</div>
+                <div class="stat-label">الانضمام إلى مقرر</div>
+                <div class="stat-sub">أدخل كود المقرر</div>
             </div>
         </a>
 
@@ -46,7 +46,7 @@
             </div>
             <div>
                 <div class="stat-number">@Model.Count()</div>
-                <div class="stat-label">المواد المسجّلة</div>
+                <div class="stat-label">المقررات المسجّلة</div>
             </div>
         </div>
     </div>
@@ -62,7 +62,7 @@
     }
 
     <!-- Courses Grid -->
-    <h3 class="section-title">موادي الدراسية</h3>
+    <h3 class="section-title">مقرراتى الدراسية</h3>
 
     @if (!Model.Any())
     {
@@ -75,8 +75,8 @@
                          C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13
                          C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
-            <p>لم تنضم إلى أي مادة بعد.</p>
-            <a asp-controller="Course" asp-action="Join" class="btn-primary">انضم لأول مادة</a>
+            <p>لم تنضم إلى أي مقرر بعد.</p>
+            <a asp-controller="Course" asp-action="Join" class="btn-primary">انضم لأول مقرر</a>
         </div>
     }
     else
@@ -105,7 +105,7 @@
                         </div>
                         <a asp-controller="Student" asp-action="CourseDetails"
                            asp-route-id="@course.Id" class="btn-view">
-                            عرض المادة
+                            عرض المقرر
                         </a>
                     </div>
                 </div>

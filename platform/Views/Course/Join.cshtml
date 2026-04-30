@@ -1,6 +1,6 @@
 @model platform.ViewModels.PlatformViewModel.JoinCourseViewModel
 @{
-    ViewData["Title"] = "الانضمام إلى مادة";
+    ViewData["Title"] = "الانضمام إلى مقرر";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -15,9 +15,9 @@
             </svg>
         </div>
 
-        <h1 class="join-card__title">الانضمام إلى مادة</h1>
+        <h1 class="join-card__title">الانضمام إلى مقرر</h1>
         <p class="join-card__sub">
-            أدخل الكود الذي أرسله إليك أستاذك للانضمام إلى المادة.
+            أدخل الكود الذي أرسله إليك أستاذك للانضمام إلى المقرر.
         </p>
 
         <form asp-action="Join" method="post">

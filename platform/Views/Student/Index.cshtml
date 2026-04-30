@@ -55,8 +55,8 @@
                 </svg>
             </div>
             <div>
-                <div class="stat-main-lbl">انضم لمادة</div>
-                <div class="stat-lbl">أدخل كود المادة</div>
+                <div class="stat-main-lbl">انضم لمقرر دراسى </div>
+                <div class="stat-lbl">أدخل كود المقرر</div>
             </div>
         </a>
 
@@ -100,8 +100,8 @@
 
     <!-- ── Courses Grid ── -->
     <div class="section-header" style="margin-top:32px;">
-        <h3 class="section-title">موادي الدراسية</h3>
-        <span class="section-count">@Model.Count() مواد</span>
+        <h3 class="section-title">مقرراتى الدراسية</h3>
+        <span class="section-count">@Model.Count() مقررات</span>
     </div>
 
     @if (!Model.Any())
@@ -114,9 +114,9 @@
                     <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
                 </svg>
             </div>
-            <p class="empty-title">لم تنضم إلى أي مادة بعد</p>
-            <p class="empty-sub">استخدم كود المادة للانضمام وبدء التعلم.</p>
-            <a asp-controller="Course" asp-action="Join" class="cta-btn">انضم لأول مادة</a>
+            <p class="empty-title">لم تنضم إلى أي مقرر بعد</p>
+            <p class="empty-sub">استخدم كود المقرر للانضمام وبدء التعلم.</p>
+            <a asp-controller="Course" asp-action="Join" class="cta-btn">انضم لأول مقرر</a>
         </div>
     }
     else
@@ -155,7 +155,7 @@
                             </a>
                             <a asp-controller="Student" asp-action="CourseDetails"
                                asp-route-id="@course.Id" class="btn-view">
-                                عرض المادة
+                                عرض المقرر
                             </a>
                         </div>
                     </div>
