@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using platform.Models;
 using static platform.ViewModels.PlatformViewModel;
 using ClosedXML.Excel;
+using platform.ViewModels.Announcements;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace platform.Controllers
 {
@@ -349,5 +351,289 @@ public async Task<IActionResult> DeleteCourse(int id)
         // ── Helpers ───────────────────────────────────────────────────
         private static string GenerateJoinCode() =>
             Guid.NewGuid().ToString("N")[..8].ToUpper();
+    
+
+
+ 
+
+
+// ─── Announcements ─────────────────────────────────────────────────────────────
+
+[HttpGet]
+public async Task<IActionResult> CreateAnnouncement()
+{
+    var teacherId = _userManager.GetUserId(User);
+    if (teacherId == null) return Unauthorized();
+
+    var courses = await _context.Courses // adjust to your actual teacher-course join
+        .Where(ce => ce.TeacherId == teacherId)       // or however teacher↔course is store
+        .Distinct()
+        .ToListAsync();
+
+
+
+    var vm = new CreateAnnouncementViewModel
+    {
+        Courses = courses.Select(c => new SelectListItem
+        {
+            Value = c.Id.ToString(),
+            Text  = c.Title
+        }).ToList()
+    };
+
+    return View(vm);
+}
+
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> CreateAnnouncement(CreateAnnouncementViewModel vm)
+{
+    var teacherId = _userManager.GetUserId(User);
+    if (teacherId == null) return Unauthorized();
+
+    // Re-populate courses dropdown on validation failure
+    async Task RepopulateCoursesAsync()
+    {
+        var courses = await _context.Courses
+            .Where(c => c.TeacherId == teacherId)
+            .ToListAsync();
+        vm.Courses = courses.Select(c => new SelectListItem
+        {
+            Value = c.Id.ToString(),
+            Text  = c.Title
+        }).ToList();
     }
+
+    if (!ModelState.IsValid)
+    {
+        await RepopulateCoursesAsync();
+        return View(vm);
+    }
+
+    // Verify teacher actually owns the selected courses (security check)
+    var teacherCourseIds = await _context.Courses
+        .Where(c => c.TeacherId == teacherId)
+        .Select(c => c.Id)
+        .ToListAsync();
+
+    var validCourseIds = vm.SelectedCourseIds
+        .Where(id => teacherCourseIds.Contains(id))
+        .ToList();
+
+    if (!validCourseIds.Any())
+    {
+        ModelState.AddModelError("SelectedCourseIds", "يجب اختيار مادة واحدة على الأقل");
+        await RepopulateCoursesAsync();
+        return View(vm);
+    }
+
+    var announcement = new Announcement
+    {
+        Title     = vm.Title.Trim(),
+        Content   = vm.Content.Trim(),
+        TeacherId = teacherId,
+        CreatedAt = DateTime.UtcNow
+    };
+
+    _context.Announcements.Add(announcement);
+    await _context.SaveChangesAsync(); // get generated Id
+
+    var announcementCourses = validCourseIds.Select(courseId => new AnnouncementCourse
+    {
+        AnnouncementId = announcement.Id,
+        CourseId       = courseId
+    });
+
+    _context.AnnouncementCourses.AddRange(announcementCourses);
+    await _context.SaveChangesAsync();
+
+    TempData["SuccessMessage"] = "تم نشر الإعلان بنجاح!";
+    return RedirectToAction("CreateAnnouncement");
+}
+
+    // ─── Teacher Announcement Management ──────────────────────────────────────────
+
+// GET: /Teacher/Announcements
+[HttpGet]
+public async Task<IActionResult> Announcements()
+{
+    var teacherId = _userManager.GetUserId(User);
+    if (teacherId == null) return Unauthorized();
+
+    var announcements = await _context.Announcements
+        .Where(a => a.TeacherId == teacherId)
+        .Include(a => a.AnnouncementCourses)
+            .ThenInclude(ac => ac.Course)
+        .OrderByDescending(a => a.CreatedAt)
+        .Select(a => new TeacherAnnouncementViewModel
+        {
+            Id          = a.Id,
+            Title       = a.Title,
+            Content     = a.Content,
+            CreatedAt   = a.CreatedAt,
+            CourseNames = a.AnnouncementCourses
+                           .Select(ac => ac.Course.Title)
+                           .ToList()
+        })
+        .ToListAsync();
+
+    return View(announcements);
+}
+
+// GET: /Teacher/AnnouncementDetails/5
+[HttpGet]
+public async Task<IActionResult> AnnouncementDetails(int id)
+{
+    var teacherId = _userManager.GetUserId(User);
+    if (teacherId == null) return Unauthorized();
+
+    var announcement = await _context.Announcements
+        .Where(a => a.Id == id && a.TeacherId == teacherId)
+        .Include(a => a.AnnouncementCourses)
+            .ThenInclude(ac => ac.Course)
+        .FirstOrDefaultAsync();
+
+    if (announcement == null) return NotFound();
+
+    var vm = new TeacherAnnouncementViewModel
+    {
+        Id          = announcement.Id,
+        Title       = announcement.Title,
+        Content     = announcement.Content,
+        CreatedAt   = announcement.CreatedAt,
+        CourseNames = announcement.AnnouncementCourses
+                                  .Select(ac => ac.Course.Title)
+                                  .ToList()
+    };
+
+    return View(vm);
+}
+
+// GET: /Teacher/EditAnnouncement/5
+[HttpGet]
+public async Task<IActionResult> EditAnnouncement(int id)
+{
+    var teacherId = _userManager.GetUserId(User);
+    if (teacherId == null) return Unauthorized();
+
+    var announcement = await _context.Announcements
+        .Where(a => a.Id == id && a.TeacherId == teacherId)
+        .Include(a => a.AnnouncementCourses)
+        .FirstOrDefaultAsync();
+
+    if (announcement == null) return NotFound();
+
+    var teacherCourses = await _context.Courses
+        .Where(c => c.TeacherId == teacherId)
+        .ToListAsync();
+
+    var vm = new EditAnnouncementViewModel
+    {
+        Id              = announcement.Id,
+        Title           = announcement.Title,
+        Content         = announcement.Content,
+        SelectedCourseIds = announcement.AnnouncementCourses
+                                         .Select(ac => ac.CourseId)
+                                         .ToList(),
+        Courses = teacherCourses.Select(c => new SelectListItem
+        {
+            Value = c.Id.ToString(),
+            Text  = c.Title
+        }).ToList()
+    };
+
+    return View(vm);
+}
+
+// POST: /Teacher/EditAnnouncement
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> EditAnnouncement(EditAnnouncementViewModel vm)
+{
+    var teacherId = _userManager.GetUserId(User);
+    if (teacherId == null) return Unauthorized();
+
+    async Task RepopulateAsync()
+    {
+        var courses = await _context.Courses
+            .Where(c => c.TeacherId == teacherId)
+            .ToListAsync();
+        vm.Courses = courses.Select(c => new SelectListItem
+        {
+            Value = c.Id.ToString(),
+            Text  = c.Title
+        }).ToList();
+    }
+
+    if (!ModelState.IsValid)
+    {
+        await RepopulateAsync();
+        return View(vm);
+    }
+
+    var announcement = await _context.Announcements
+        .Where(a => a.Id == vm.Id && a.TeacherId == teacherId)
+        .Include(a => a.AnnouncementCourses)
+        .FirstOrDefaultAsync();
+
+    if (announcement == null) return NotFound();
+
+    // Verify teacher owns the selected courses
+    var teacherCourseIds = await _context.Courses
+        .Where(c => c.TeacherId == teacherId)
+        .Select(c => c.Id)
+        .ToListAsync();
+
+    var validCourseIds = vm.SelectedCourseIds
+        .Where(id => teacherCourseIds.Contains(id))
+        .ToList();
+
+    if (!validCourseIds.Any())
+    {
+        ModelState.AddModelError("SelectedCourseIds", "يجب اختيار مادة واحدة على الأقل");
+        await RepopulateAsync();
+        return View(vm);
+    }
+
+    // Update scalar fields
+    announcement.Title   = vm.Title.Trim();
+    announcement.Content = vm.Content.Trim();
+
+    // Replace course links (delete old, insert new)
+    _context.AnnouncementCourses.RemoveRange(announcement.AnnouncementCourses);
+    announcement.AnnouncementCourses = validCourseIds.Select(cId => new AnnouncementCourse
+    {
+        AnnouncementId = announcement.Id,
+        CourseId       = cId
+    }).ToList();
+
+    await _context.SaveChangesAsync();
+
+    TempData["SuccessMessage"] = "تم تحديث الإعلان بنجاح!";
+    return RedirectToAction(nameof(Announcements));
+}
+
+// POST: /Teacher/DeleteAnnouncement
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> DeleteAnnouncement(int id)
+{
+    var teacherId = _userManager.GetUserId(User);
+    if (teacherId == null) return Unauthorized();
+
+    var announcement = await _context.Announcements
+        .Where(a => a.Id == id && a.TeacherId == teacherId)
+        .Include(a => a.AnnouncementCourses)
+        .FirstOrDefaultAsync();
+
+    if (announcement == null) return NotFound();
+
+    _context.AnnouncementCourses.RemoveRange(announcement.AnnouncementCourses);
+    _context.Announcements.Remove(announcement);
+    await _context.SaveChangesAsync();
+
+    TempData["SuccessMessage"] = "تم حذف الإعلان بنجاح.";
+    return RedirectToAction(nameof(Announcements));
+}
+}
 }

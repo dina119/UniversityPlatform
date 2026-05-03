@@ -29,6 +29,7 @@ namespace platform.Models
  
         // Navigation properties
         public ApplicationUser Teacher { get; set; }
+        public virtual ICollection<AnnouncementCourse> AnnouncementCourses { get; set; } = new List<AnnouncementCourse>();
         public ICollection<Enrollment> Enrollments { get; set; }  = new List<Enrollment>();
          public ICollection<CourseContent> Contents { get; set; } = new List<CourseContent>();
         public ICollection<Assignment> Assignments { get; set; }  = new List<Assignment>();

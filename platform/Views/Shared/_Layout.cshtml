@@ -229,10 +229,9 @@
                     المقررات الدراسية
                 </a>
 
-                <a asp-controller="Course" asp-action="Join"
-                   class="nav-item @(currentController == "Course" && currentAction == "Join" ? "active" : "")">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="16" /><line x1="8" y1="12" x2="16" y2="12" /></svg>
-                    انضمام لمقرر
+                <a asp-controller="Student" asp-action="Announcements"
+                   class="nav-item @(currentController == "Student" && currentAction == "Announcement" ? "active" : "")">
+                  الاعلانات
                 </a>
 
                 <a asp-controller="Submission" asp-action="AllAssignments"

@@ -155,6 +155,52 @@ namespace platform.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("platform.Models.Announcement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TeacherId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeacherId");
+
+                    b.ToTable("Announcements");
+                });
+
+            modelBuilder.Entity("platform.Models.AnnouncementCourse", b =>
+                {
+                    b.Property<int>("AnnouncementId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.HasKey("AnnouncementId", "CourseId");
+
+                    b.HasIndex("CourseId");
+
+                    b.ToTable("AnnouncementCourses");
+                });
+
             modelBuilder.Entity("platform.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -515,6 +561,36 @@ namespace platform.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("platform.Models.Announcement", b =>
+                {
+                    b.HasOne("platform.Models.ApplicationUser", "Teacher")
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("platform.Models.AnnouncementCourse", b =>
+                {
+                    b.HasOne("platform.Models.Announcement", "Announcement")
+                        .WithMany("AnnouncementCourses")
+                        .HasForeignKey("AnnouncementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("platform.Models.Course", "Course")
+                        .WithMany("AnnouncementCourses")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Announcement");
+
+                    b.Navigation("Course");
+                });
+
             modelBuilder.Entity("platform.Models.ApplicationUser", b =>
                 {
                     b.HasOne("platform.Models.Department", "Department")
@@ -607,6 +683,11 @@ namespace platform.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("platform.Models.Announcement", b =>
+                {
+                    b.Navigation("AnnouncementCourses");
+                });
+
             modelBuilder.Entity("platform.Models.ApplicationUser", b =>
                 {
                     b.Navigation("Enrollments");
@@ -621,6 +702,8 @@ namespace platform.Migrations
 
             modelBuilder.Entity("platform.Models.Course", b =>
                 {
+                    b.Navigation("AnnouncementCourses");
+
                     b.Navigation("Assignments");
 
                     b.Navigation("Contents");

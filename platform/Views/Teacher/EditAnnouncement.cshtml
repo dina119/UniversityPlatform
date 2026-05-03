@@ -1,0 +1,138 @@
+﻿@model platform.ViewModels.Announcements.EditAnnouncementViewModel
+@{
+    ViewData["Title"] = "تعديل الإعلان";
+    Layout = "~/Views/Shared/_TeacherLayout.cshtml";
+}
+
+<div class="container-fluid py-4" dir="rtl">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+
+            @* ── Breadcrumb ── *@
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index" class="text-decoration-none">لوحة التحكم</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Announcements" class="text-decoration-none">إعلاناتي</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">تعديل إعلان</li>
+                </ol>
+            </nav>
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+                <div class="card-top"></div>
+
+                <div class="card-header bg-white border-0 px-4 pt-4 pb-0">
+                    <h5 class="fw-bold mb-0 text-dark">
+                        <i class="fas fa-pen text-primary me-2"></i>تعديل الإعلان
+                    </h5>
+                    <p class="text-muted small mt-1 mb-0">قم بتعديل بيانات الإعلان ثم احفظ التغييرات</p>
+                </div>
+
+                <div class="card-body p-4">
+                    <form asp-action="EditAnnouncement" method="post" novalidate>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+
+                        @* ── Title ── *@
+                        <div class="mb-4">
+                            <label asp-for="Title" class="form-label fw-medium text-dark"></label>
+                            <input asp-for="Title"
+                                   class="form-control form-control-lg rounded-3"
+                                   placeholder="أدخل عنوان الإعلان..." />
+                            <span asp-validation-for="Title" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        @* ── Content ── *@
+                        <div class="mb-4">
+                            <label asp-for="Content" class="form-label fw-medium text-dark"></label>
+                            <textarea asp-for="Content"
+                                      class="form-control rounded-3"
+                                      rows="6"
+                                      placeholder="اكتب محتوى الإعلان..."></textarea>
+                            <span asp-validation-for="Content" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        @* ── Course Selection ── *@
+                        <div class="mb-4">
+                            <label class="form-label fw-medium text-dark">
+                                المواد الدراسية
+                                <span class="text-muted small fw-normal">(اختر مادة أو أكثر)</span>
+                            </label>
+                            <span asp-validation-for="SelectedCourseIds" class="text-danger small d-block mb-2"></span>
+
+                            @if (!Model.Courses.Any())
+                            {
+                                <div class="alert alert-warning rounded-3 small">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    لا توجد مواد دراسية مرتبطة بحسابك.
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="border rounded-3 p-3 bg-light course-list">
+                                    @foreach (var course in Model.Courses)
+                                    {
+                                        var isChecked = Model.SelectedCourseIds
+                                        .Contains(int.Parse(course.Value));
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   name="SelectedCourseIds"
+                                                   value="@course.Value"
+                                                   id="edit_course_@course.Value"
+                                            @(isChecked ? "checked" : "") />
+                                            <label class="form-check-label" for="edit_course_@course.Value">
+                                                @course.Text
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        @* ── Actions ── *@
+                        <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                            <a asp-action="Announcements" class="btn btn-outline-secondary rounded-3 px-4">
+                                إلغاء
+                            </a>
+                            <button type="submit" class="btn btn-primary rounded-3 px-5 fw-medium">
+                                <i class="fas fa-save me-2"></i>حفظ التغييرات
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+    <style>
+        .card-top-accent {
+            height: 4px;
+            background: linear-gradient(90deg, var(--bs-primary), #6ea8fe);
+        }
+
+        .course-list {
+            max-height: 260px;
+            overflow-y: auto;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--bs-primary);
+            border-color: var(--bs-primary);
+        }
+    </style>
+
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

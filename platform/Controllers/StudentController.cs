@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using platform.Models;
+using platform.ViewModels.Announcements;
 using static platform.Enums.Assignmentenums;
 
 namespace platform.Controllers
@@ -112,5 +113,43 @@ ViewBag.GradedAssignments  = gradedCount;
  
             return View(course);
         }
+
+        [HttpGet]
+public async Task<IActionResult> Announcements()
+{
+    var studentId = _userManager.GetUserId(User);
+    if (studentId == null) return Unauthorized();
+
+    // Get all course IDs the student is enrolled in
+    var enrolledCourseIds = await _context.Enrollments   // adjust to your enrollment entity name
+        .Where(e => e.StudentId == studentId)
+        .Select(e => e.CourseId)
+        .ToListAsync();
+
+    if (!enrolledCourseIds.Any())
+        return View(new List<StudentAnnouncementViewModel>());
+
+    // Fetch announcements that target at least one enrolled course
+    var announcements = await _context.Announcements
+        .Where(a => a.AnnouncementCourses.Any(ac => enrolledCourseIds.Contains(ac.CourseId)))
+        .Include(a => a.Teacher)
+        .Include(a => a.AnnouncementCourses)
+            .ThenInclude(ac => ac.Course)
+        .OrderByDescending(a => a.CreatedAt)
+        .Select(a => new StudentAnnouncementViewModel
+        {
+            Title       = a.Title,
+            Content     = a.Content,
+            TeacherName = a.Teacher.FullName ?? a.Teacher.UserName ?? "أستاذ",
+            CreatedAt   = a.CreatedAt,
+            CourseNames = a.AnnouncementCourses
+                           .Where(ac => enrolledCourseIds.Contains(ac.CourseId))
+                           .Select(ac => ac.Course.Title)
+                           .ToList()
+        })
+        .ToListAsync();
+
+    return View(announcements);
+}
     }
 }

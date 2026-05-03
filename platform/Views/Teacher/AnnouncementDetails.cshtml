@@ -1,0 +1,104 @@
+﻿@model platform.ViewModels.Announcements.TeacherAnnouncementViewModel
+@{
+    ViewData["Title"] = "تفاصيل الإعلان";
+    Layout = "~/Views/Shared/_TeacherLayout.cshtml";
+}
+
+<div class="container-fluid py-4" dir="rtl">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+
+            @* ── Breadcrumb ── *@
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index" class="text-decoration-none">لوحة التحكم</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Announcements" class="text-decoration-none">إعلاناتي</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">تفاصيل الإعلان</li>
+                </ol>
+            </nav>
+
+            <div class="card border shadow-sm rounded-4 overflow-hidden">
+
+                @* Accent header *@
+                <div class="card-header"></div>
+
+                <div class="card-body p-4 p-md-5">
+
+                    @* Title *@
+                    <h3 class="fw-bold text-dark mb-1">@Model.Title</h3>
+
+                    @* Meta row *@
+                    <div class="d-flex align-items-center gap-3 text-muted small mb-4 flex-wrap">
+                        <span>
+                            <i class="fas fa-calendar-alt me-1 text-primary"></i>
+                            @Model.CreatedAt.ToString("dd MMMM yyyy — hh:mm tt")
+                        </span>
+                    </div>
+
+                    @* Course badges *@
+                    @if (Model.CourseNames.Any())
+                    {
+                        <div class="mb-4">
+                            <p class="fw-medium text-dark mb-2 small">
+                                <i class="fas fa-book-open me-1 text-primary"></i>المواد المرتبطة:
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var course in Model.CourseNames)
+                                {
+                                    <span class="badge course-badge rounded-pill">@course</span>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <hr class="my-4" />
+
+                    @* Full content *@
+                    <div class="announcement-body lh-lg text-secondary">
+                        @Html.Raw(Model.Content.Replace("\n", "<br/>"))
+                    </div>
+
+                </div>
+
+                @* Footer actions *@
+                <div class="card-footer bg-transparent border-top px-4 py-3">
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a asp-action="Announcements" class="btn btn-outline-secondary rounded-3 px-4">
+                            <i class="fas fa-arrow-right me-2"></i>رجوع
+                        </a>
+                        <a asp-action="EditAnnouncement" asp-route-id="@Model.Id"
+                           class="btn btn-primary rounded-3 px-4 fw-medium" style="background-color:#335495">
+                            <i class="fas fa-pen me-2"></i>تعديل الإعلان
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+    <style>
+        .card-header-accent {
+            height: 5px;
+            background: linear-gradient(90deg, var(--bs-primary), #6ea8fe);
+        }
+
+        .course-badge {
+            background-color: #e8f0fe;
+            color: #1a56db;
+            font-weight: 500;
+            font-size: .82rem;
+            padding: .4em .9em;
+        }
+
+        .announcement-body {
+            font-size: .97rem;
+            white-space: pre-wrap;
+        }
+    </style>

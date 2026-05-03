@@ -16,6 +16,9 @@ namespace LMS.Data
         public DbSet<CourseContent> CourseContents { get; set; }
         public DbSet<Assignment>           Assignments           { get; set; }
         public DbSet<AssignmentSubmission> AssignmentSubmissions { get; set; }
+        
+        public DbSet<Announcement> Announcements { get; set; }
+        public DbSet<AnnouncementCourse> AnnouncementCourses { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -99,7 +102,35 @@ namespace LMS.Data
                 .IsUnique();
  
 
-         
+             // --- Announcement ---
+    builder.Entity<Announcement>(entity =>
+    {
+        entity.HasKey(a => a.Id);
+        entity.Property(a => a.Title).IsRequired().HasMaxLength(200);
+        entity.Property(a => a.Content).IsRequired();
+        entity.Property(a => a.TeacherId).IsRequired();
+
+        entity.HasOne(a => a.Teacher)
+              .WithMany()
+              .HasForeignKey(a => a.TeacherId)
+              .OnDelete(DeleteBehavior.Restrict);
+    });
+
+    // --- AnnouncementCourse (composite PK) ---
+    builder.Entity<AnnouncementCourse>(entity =>
+    {
+        entity.HasKey(ac => new { ac.AnnouncementId, ac.CourseId });
+
+        entity.HasOne(ac => ac.Announcement)
+              .WithMany(a => a.AnnouncementCourses)
+              .HasForeignKey(ac => ac.AnnouncementId)
+              .OnDelete(DeleteBehavior.Cascade);
+
+        entity.HasOne(ac => ac.Course)
+              .WithMany(c => c.AnnouncementCourses)   // add this nav prop to Course if missing
+              .HasForeignKey(ac => ac.CourseId)
+              .OnDelete(DeleteBehavior.Cascade);
+    });
                     }
                 }
             }
