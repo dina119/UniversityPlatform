@@ -216,15 +216,7 @@
                 <span class="logo-text">EduPlatform</span>
             </a>
 
-            <a asp-controller="Profile" asp-action="Index" class="profile-section">
-                <div class="profile-info">
-                    <span class="profile-name">@User.Identity?.Name</span>
-                    <span class="profile-email">أستاذ</span>
-                </div>
-                <div class="profile-avatar">
-                    @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "U")
-                </div>
-            </a>
+     
         </header>
 
         <aside class="sidebar">
@@ -271,7 +263,15 @@
                     </svg>
                     الاسئلة
                 </a>
-
+                <a asp-controller="Profile" asp-action="Index"
+                   class="nav-item @(currentController == "Profile" ? "active" : "")">
+                    <!-- أيقونة شخص (بروفايل) بنفس المقاس وسمك الخط -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    الملف الشخصي
+                </a>
 
                 <div style="margin-top: auto;">
                     <a asp-controller="Account" asp-action="Login"
