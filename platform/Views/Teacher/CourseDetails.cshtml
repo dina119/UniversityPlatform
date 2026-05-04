@@ -194,6 +194,8 @@
     </div>
 
     <div class="card">
+
+  
         <div class="card-header-flex">
             <h2 class="card__title" style="margin: 0;">
                 الطلاب المسجلون
@@ -212,6 +214,12 @@
         <p style="color: #64748B; font-size: 0.95rem; margin-top: 15px; margin-bottom: 0;">
             يمكنك من خلال صفحة إدارة الطلاب متابعة الحضور، الغياب، تقييم الأداء، وتصدير الكشوفات الخاصة بمادتك.
         </p>
+    </div>
+    <div>
+
+    
+    <a asp-controller="Question" asp-action="CourseQuestions"
+       asp-route-courseId="@Model.Id">💬 أسئلة الطلاب</a>
     </div>
 </div>
 

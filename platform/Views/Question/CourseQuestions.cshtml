@@ -1,0 +1,495 @@
+﻿@model IEnumerable<platform.ViewModels.Q_A.QuestionListViewModel>
+@{
+    ViewData["Title"] = "أسئلة الطلاب";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="q-board-wrapper" dir="rtl">
+    <!-- Header Section -->
+    <div class="q-board-header">
+        <div class="q-header-content">
+            <div class="q-icon-box">📋</div>
+            <div>
+                <h1 class="q-page-title">أسئلة واستفسارات الطلاب</h1>
+                <p class="q-course-name">اختر المادة لعرض أسئلة الطلاب والرد عليها</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Selector Form -->
+    <div class="course-selector-wrapper">
+        <form method="get" asp-controller="Question" asp-action="CourseQuestions" id="selectCourseForm">
+            <div class="select-group">
+                <label class="select-label">المادة الدراسية:</label>
+                <!-- بمجرد اختيار مادة، يتم عمل Submit وعرض الأسئلة -->
+                <select name="courseId" class="course-dropdown" asp-items="@ViewBag.Courses" onchange="document.getElementById('selectCourseForm').submit();">
+                    <option value="">-- يرجى تحديد مادة دراسية لعرض الأسئلة --</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="q-alert q-alert-success">✅ @TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="q-alert q-alert-error">⚠️ @TempData["Error"]</div>
+    }
+
+    <!-- View States -->
+    @if (ViewBag.SelectedCourseId == null || ViewBag.SelectedCourseId == 0)
+    {
+        <!-- 1. حالة: المدرس لم يختر مادة بعد -->
+        <div class="select-course-state">
+            <div class="q-empty-icon">📂</div>
+            <h3>يرجى اختيار مادة دراسية</h3>
+            <p>قم باختيار المادة من القائمة بالأعلى لعرض استفسارات الطلاب الخاصة بها والرد عليها.</p>
+        </div>
+    }
+    else
+    {
+  
+
+        @if (!Model.Any())
+        {
+            <!-- 2. حالة: اختار مادة ولكن لا توجد أسئلة -->
+            <div class="q-empty-state">
+                <div class="q-empty-icon">📭</div>
+                <h3>لا توجد أسئلة حالياً</h3>
+                <p>لم يقم أي طالب بطرح أسئلة في هذه المادة حتى الآن.</p>
+            </div>
+        }
+        else
+        {
+            <!-- 3. حالة: عرض كروت الأسئلة -->
+            <div class="q-cards-container">
+                @foreach (var q in Model)
+                {
+                    <div class="q-card @(q.IsAnswered ? "q-answered" : "q-pending")">
+
+                        <!-- Card Header: Student Info & Status -->
+                        <div class="q-card-header">
+                            <div class="q-student-box">
+                                <div class="q-avatar">👤</div>
+                                <div class="q-student-details">
+                                    <span class="q-student-name">@q.StudentName</span>
+                                    <span class="q-date">@q.CreatedAt.ToString("dd/MM/yyyy - hh:mm tt") 🕒</span>
+                                </div>
+                            </div>
+                            <div class="q-status-badge">
+                                @if (q.IsAnswered)
+                                {
+                                    <span class="q-badge q-badge-green">تم الرد</span>
+                                }
+                                else
+                                {
+                                    <span class="q-badge q-badge-orange">بانتظار ردك</span>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Card Body: The Question -->
+                        <div class="q-card-body">
+                            <h5 class="q-label">السؤال:</h5>
+                            <p class="q-question-text">@q.QuestionText</p>
+                        </div>
+
+                        <!-- Card Footer: The Answer OR The Reply Form -->
+                        <div class="q-card-footer">
+                            @if (q.IsAnswered)
+                            {
+                                <div class="q-teacher-answer">
+                                    <h5 class="q-label q-color-primary">رد المعلم:</h5>
+                                    <p class="q-answer-text">@q.AnswerText</p>
+                                    <span class="q-date">تاريخ الرد: @q.AnsweredAt!.Value.ToString("dd/MM/yyyy - hh:mm tt") ✅</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <form asp-controller="Question" asp-action="Answer" method="post" class="q-reply-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="QuestionId" value="@q.QuestionId" />
+
+                                    <textarea name="AnswerText" class="q-textarea" placeholder="اكتب إجابتك الواضحة للطالب هنا..." rows="2" required></textarea>
+
+                                    <div class="q-form-actions">
+                                        <button type="submit" class="q-submit-btn">
+                                            إرسال الإجابة
+                                        </button>
+                                    </div>
+                                </form>
+                            }
+                        </div>
+
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
+
+<style>
+    .q-board-wrapper {
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+        font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+        color: #1e293b;
+    }
+
+    /* Header */
+    .q-board-header {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        border: 1px solid #e2e8f0;
+        margin-bottom: 1.5rem;
+    }
+
+    .q-header-content {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .q-icon-box {
+        font-size: 2rem;
+        background: #f1f5f9;
+        padding: 0.8rem;
+        border-radius: 12px;
+    }
+
+    .q-page-title {
+        margin: 0 0 0.3rem 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .q-course-name {
+        margin: 0;
+        color: #64748b;
+        font-size: 1rem;
+    }
+
+    /* Course Selector Styling */
+    .course-selector-wrapper {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 1.2rem 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        border: 1px solid #e2e8f0;
+        margin-bottom: 1.5rem;
+    }
+
+    .select-group {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .select-label {
+        font-weight: 600;
+        color: #334155;
+        white-space: nowrap;
+    }
+
+    .course-dropdown {
+        flex-grow: 1;
+        padding: 0.8rem 1rem;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background-color: #f8fafc;
+        font-family: inherit;
+        font-size: 1rem;
+        color: #1e293b;
+        outline: none;
+        transition: border-color 0.2s ease;
+        cursor: pointer;
+    }
+
+        .course-dropdown:focus {
+            border-color: #335495;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(51, 84, 149, 0.1);
+        }
+
+    /* Course Title Bar */
+    .course-title-bar {
+        background: #f1f5f9;
+        padding: 0.8rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+    }
+
+    /* Alerts */
+    .q-alert {
+        padding: 1rem 1.2rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+    }
+
+    .q-alert-success {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+    }
+
+    .q-alert-error {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    /* Empty States */
+    .select-course-state, .q-empty-state {
+        text-align: center;
+        padding: 5rem 2rem;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 2px dashed #cbd5e1;
+        margin-bottom: 1.5rem;
+    }
+
+    .q-empty-icon {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .select-course-state h3, .q-empty-state h3 {
+        color: #334155;
+        margin-bottom: 0.5rem;
+    }
+
+    .select-course-state p, .q-empty-state p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    /* Cards Container */
+    .q-cards-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    /* Single Card */
+    .q-card {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+    }
+
+        .q-card.q-pending {
+            border-right: 4px solid #f59e0b;
+        }
+
+        .q-card.q-answered {
+            border-right: 4px solid #10b981;
+        }
+
+    /* Card Header */
+    .q-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        background: #f8fafc;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .q-student-box {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .q-avatar {
+        background: #e2e8f0;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .q-student-details {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .q-student-name {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 1rem;
+    }
+
+    .q-date {
+        font-size: 0.8rem;
+        color: #64748b;
+        margin-top: 2px;
+    }
+
+    /* Badges */
+    .q-badge {
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .q-badge-orange {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .q-badge-green {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    /* Card Body */
+    .q-card-body {
+        padding: 1.5rem;
+    }
+
+    .q-label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #64748b;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .q-question-text {
+        margin: 0;
+        font-size: 1.1rem;
+        line-height: 1.6;
+        color: #0f172a;
+        font-weight: 500;
+    }
+
+    /* Card Footer */
+    .q-card-footer {
+        padding: 1.2rem 1.5rem;
+        background: #fdfdfd;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    /* Teacher Answer State */
+    .q-teacher-answer {
+        background: #f0fdf4;
+        padding: 1.2rem;
+        border-radius: 8px;
+        border: 1px solid #bbf7d0;
+    }
+
+    .q-color-primary {
+        color: #059669;
+    }
+
+    .q-answer-text {
+        margin: 0 0 0.8rem 0;
+        font-size: 1.05rem;
+        line-height: 1.6;
+        color: #166534;
+    }
+
+    /* Form State */
+    .q-reply-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .q-textarea {
+        width: 100%;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 1rem;
+        font-family: inherit;
+        font-size: 0.95rem;
+        resize: vertical;
+        outline: none;
+        transition: border-color 0.2s ease;
+        line-height: 1.5;
+        min-height: 80px;
+        box-sizing: border-box;
+    }
+
+        .q-textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+    .q-form-actions {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .q-submit-btn {
+        background: #2563eb;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        padding: 0.6rem 1.5rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+        .q-submit-btn:hover {
+            background: #1d4ed8;
+        }
+
+    /* Mobile Responsive */
+    @@media (max-width: 600px) {
+        .q-board-wrapper {
+            padding: 1rem;
+        }
+
+        .select-group {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.5rem;
+        }
+
+        .q-card-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .q-submit-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const textareas = document.querySelectorAll(".q-textarea");
+            textareas.forEach(textarea => {
+                textarea.addEventListener("input", function () {
+                    this.style.height = "auto";
+                    this.style.height = (this.scrollHeight) + "px";
+                });
+            });
+        });
+    </script>
+}

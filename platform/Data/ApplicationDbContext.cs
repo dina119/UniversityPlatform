@@ -19,6 +19,7 @@ namespace LMS.Data
         
         public DbSet<Announcement> Announcements { get; set; }
         public DbSet<AnnouncementCourse> AnnouncementCourses { get; set; }
+        public DbSet<StudentQuestion> StudentQuestions { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -131,6 +132,25 @@ namespace LMS.Data
               .HasForeignKey(ac => ac.CourseId)
               .OnDelete(DeleteBehavior.Cascade);
     });
+
+
+    builder.Entity<StudentQuestion>(entity =>
+{
+    entity.HasOne(q => q.Student)
+          .WithMany()
+          .HasForeignKey(q => q.StudentId)
+          .OnDelete(DeleteBehavior.Restrict);
+
+    entity.HasOne(q => q.Teacher)
+          .WithMany()
+          .HasForeignKey(q => q.TeacherId)
+          .OnDelete(DeleteBehavior.Restrict);
+
+    entity.HasOne(q => q.Course)
+          .WithMany()
+          .HasForeignKey(q => q.CourseId)
+          .OnDelete(DeleteBehavior.Cascade);
+});
                     }
                 }
             }

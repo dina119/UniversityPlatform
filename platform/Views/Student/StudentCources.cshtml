@@ -1,22 +1,26 @@
 ﻿@model IEnumerable<platform.Models.Course>
 @{
     ViewData["Title"] = "موادي الدراسية";
-    Layout = "~/Views/Shared/_TeacherLayout.cshtml";
-    var colors = new[] { "#3B5BDB", "#7950F2", "#0CA678", "#E8590C", "#1098AD" };
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var colors = new[] { "#335495", "#7950F2", "#0CA678", "#E8590C", "#1098AD" };
     int colorIndex = 0;
 }
 
-<div class="page-wrapper" dir="rtl">
+<div class="dash" dir="rtl">
 
-    <!-- Page Header -->
-    <div class="page-header">
-        <div>
-            <h2 class="page-title">مقرراتى الدراسية</h2>
-            <p class="page-sub">جميع المقررات التي انضممت إليها</p>
+    <!-- ── Section Header ── -->
+    <div class="section-header" style="margin-top:32px;">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <h3 class="section-title">مقرراتى الدراسية</h3>
+            @if (Model.Any())
+            {
+                <span class="section-count">@Model.Count() مقررات</span>
+            }
         </div>
         <a asp-controller="Course" asp-action="Join" class="cta-btn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                 stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                 stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
@@ -24,18 +28,12 @@
         </a>
     </div>
 
-    <!-- Count Badge -->
-    @if (Model.Any())
-    {
-        <p class="count-label">@Model.Count() مقررات مسجّلة</p>
-    }
-
-    <!-- Empty State -->
+    <!-- ── Empty State ── -->
     @if (!Model.Any())
     {
         <div class="empty-state">
-            <div class="empty-icon-wrap">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#98A2B3"
+            <div class="empty-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#98A2B3"
                      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
                     <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
@@ -48,6 +46,7 @@
     }
     else
     {
+        <!-- ── Courses Grid ── -->
         <div class="courses-grid">
             @foreach (var course in Model)
             {
@@ -55,56 +54,39 @@
                 colorIndex++;
 
                 <div class="course-card">
-
                     <!-- Banner -->
                     <div class="course-banner" style="background: @color;">
-                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
-                             stroke="white" stroke-width="1.4"
-                             stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="white"
+                             stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
                             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
                         </svg>
 
-                        <!-- Files badge -->
                         <span class="banner-badge">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
-                                 stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                <polyline points="14 2 14 8 20 8" />
-                            </svg>
-                            @course.Contents.Count ملف
+                            @course.Contents.Count ملفات
                         </span>
                     </div>
 
                     <!-- Body -->
                     <div class="course-body">
+                        <h4 class="course-title">@course.Title</h4>
 
-                        <h4 class="course-name">@course.Title</h4>
-
-                        <div class="teacher-row">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                                 stroke="currentColor" stroke-width="2"
-                                 stroke-linecap="round" stroke-linejoin="round">
+                        <div class="course-teacher">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                                 <circle cx="12" cy="7" r="4" />
                             </svg>
-                            <span>@(course.Teacher?.FullName ?? "—")</span>
+                            @(course.Teacher?.FullName ?? "—")
                         </div>
 
-                        <!-- Divider -->
-                        <div class="card-divider"></div>
-
                         <!-- Footer -->
-                        <div class="card-footer">
-                            <span class="files-chip">
-                                @course.Contents.Count ملفات متاحة
-                            </span>
+                        <div class="course-footer">
                             <a asp-controller="Student" asp-action="CourseDetails"
                                asp-route-id="@course.Id" class="btn-view">
                                 عرض المقرر
                             </a>
                         </div>
-
                     </div>
                 </div>
             }
@@ -114,191 +96,183 @@
 </div>
 
 <style>
-    /* ─── Wrapper ─────────────────────────────────────── */
-    .page-wrapper {
-        max-width: 1060px;
-        margin: 0 auto;
+    /* ── Wrapper ── */
+    .dash {
+        width: 100%;
+        padding: 0px 50px;
     }
 
-    /* ─── Page Header ─────────────────────────────────── */
-    .page-header {
+    /* ── Section Header ── */
+    .section-header {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         justify-content: space-between;
-        gap: 1rem;
-        margin-bottom: 6px;
+        margin-bottom: 25px;
         flex-wrap: wrap;
+        gap: 15px;
     }
 
-    .page-title {
-        font-size: 20px;
-        font-weight: 600;
+    .section-title {
+        font-size: 24px;
+        font-weight: 610;
         color: #101828;
-        margin: 0 0 4px;
-    }
-
-    .page-sub {
-        font-size: 13px;
-        color: #667085;
         margin: 0;
+        
     }
 
-    .count-label {
-        font-size: 12.5px;
-        color: #98A2B3;
-        margin: 0 0 18px;
+    .section-count {
+        font-size: 17px;
+        color: #667085;
+        background: #F9FAFB;
+        border: 1px solid #EAECF0;
+        border-radius: 99px;
+        padding: 4px 14px;
     }
 
-    /* ─── CTA Button ──────────────────────────────────── */
+    /* ── CTA Button ── */
     .cta-btn {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
-        background: #3B5BDB;
+        gap: 8px;
+        background: linear-gradient(135deg, #335495 0%, #335495 100%);
         color: #fff;
         border-radius: 8px;
-        padding: 9px 16px;
-        font-size: 13px;
+        padding: 10px 20px;
+        font-size: 15px;
         font-weight: 500;
         text-decoration: none;
-        white-space: nowrap;
-        flex-shrink: 0;
-        transition: background .15s;
+        transition: opacity .15s, transform 0.15s;
     }
 
         .cta-btn:hover {
-            background: #3451C7;
+            opacity: .9;
             color: #fff;
+            transform: translateY(-1px);
         }
 
-    /* ─── Courses Grid ────────────────────────────────── */
+    /* ── Courses Grid ── */
     .courses-grid {
+        margin-top: 50px;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 16px;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        width: 100%;
+        margin-bottom: 4rem;
+        align-items: stretch;
     }
 
-    /* ─── Course Card ─────────────────────────────────── */
+    /* ── Course Card ── */
     .course-card {
-        background: #fff;
-        border: 1px solid #EAECF0;
-        border-radius: 14px;
-        overflow: hidden;
         display: flex;
         flex-direction: column;
-        transition: border-color .15s, box-shadow .15s;
+        background: #fff;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #E2E8F0;
+        box-shadow: 10px 10px 10px -1px rgba(0,0,0,0.08);
+        text-decoration: none;
+        transition: transform .2s ease, box-shadow .2s ease;
+        height: 100%;
     }
 
         .course-card:hover {
             border-color: #C7D7FD;
-            box-shadow: 0 4px 16px rgba(59, 91, 219, .09);
+            box-shadow: 0 0 40px rgba(0,0,0,.15);
+            transform: translateY(-4px);
         }
 
-    /* Banner */
     .course-banner {
-        height: 110px;
+        height: 170px;
         display: flex;
         align-items: center;
         justify-content: center;
         position: relative;
-        flex-shrink: 0;
     }
 
     .banner-badge {
         position: absolute;
-        top: 10px;
-        left: 10px;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        background: rgba(0, 0, 0, .18);
-        border: 1px solid rgba(255, 255, 255, .25);
+        top: 12px;
+        right: 12px;
+        background: rgba(255,255,255,.25);
+        border: 1px solid rgba(255,255,255,.4);
         border-radius: 99px;
-        font-size: 11px;
+        font-size: 13px;
         color: #fff;
-        padding: 3px 9px;
-        line-height: 1;
+        padding: 4px 12px;
+        backdrop-filter: blur(4px);
+        font-weight: 500;
     }
 
-    /* Body */
     .course-body {
-        padding: 16px;
+        padding: 22px 24px;
         display: flex;
         flex-direction: column;
-        flex: 1;
+        flex-grow: 1;
     }
 
-    .course-name {
-        font-size: 14px;
+    .course-title {
+        font-size: 22px;
         font-weight: 600;
         color: #101828;
-        margin: 0 0 8px;
+        margin: 0 0 8px 0;
         line-height: 1.4;
     }
 
-    .teacher-row {
+    .course-teacher {
         display: flex;
         align-items: center;
-        gap: 5px;
-        font-size: 12.5px;
-        color: #667085;
-        margin-bottom: 0;
-    }
-
-    /* Divider */
-    .card-divider {
-        height: 1px;
-        background: #F2F4F7;
-        margin: 14px 0;
-    }
-
-    /* Footer */
-    .card-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
         gap: 8px;
-        margin-top: auto;
+        font-size: 15px;
+        color: #667085;
+        margin-bottom: 16px;
+        margin-top: 10px;
     }
 
-    .files-chip {
-        font-size: 12px;
-        color: #98A2B3;
+    /* Footer / Button */
+    .course-footer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: auto;
+        padding-top: 10px;
+        flex-wrap: wrap;
     }
 
     .btn-view {
         display: inline-block;
         background: #EEF2FF;
-        color: #3B5BDB;
+        color: #335495;
         border-radius: 7px;
-        padding: 6px 14px;
-        font-size: 12.5px;
-        font-weight: 500;
+        padding: 8px 16px;
+        font-size: 15px;
+        font-weight: 600;
         text-decoration: none;
-        white-space: nowrap;
-        transition: background .15s;
+        transition: background .15s, color 0.15s;
+        width: 100%;
+        text-align: center;
     }
 
         .btn-view:hover {
             background: #E0E9FF;
-            color: #3451C7;
+            color: #264073;
         }
 
-    /* ─── Empty State ─────────────────────────────────── */
+    /* ── Empty State ── */
     .empty-state {
         text-align: center;
         padding: 60px 20px;
         background: #fff;
         border: 1px solid #EAECF0;
-        border-radius: 14px;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
     }
 
-    .empty-icon-wrap {
-        width: 58px;
-        height: 58px;
+    .empty-icon {
+        width: 65px;
+        height: 65px;
         background: #F9FAFB;
         border: 1px solid #EAECF0;
-        border-radius: 12px;
+        border-radius: 14px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -306,26 +280,37 @@
     }
 
     .empty-title {
-        font-size: 15px;
+        font-size: 18px;
         font-weight: 600;
         color: #344054;
-        margin: 0 0 6px;
+        margin-bottom: 6px;
     }
 
     .empty-sub {
-        font-size: 13px;
+        font-size: 14px;
         color: #98A2B3;
-        margin: 0 0 20px;
+        margin-bottom: 24px;
     }
 
-    /* ─── Responsive ──────────────────────────────────── */
-    @@media (max-width: 600px) {
+    /* ── Responsive ── */
+    @@media (max-width: 992px) {
+        .courses-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .dash {
+            padding: 20px 16px;
+        }
+
         .courses-grid {
             grid-template-columns: 1fr;
         }
 
-        .page-header {
+        .section-header {
             flex-direction: column;
+            align-items: flex-start;
         }
     }
 </style>
