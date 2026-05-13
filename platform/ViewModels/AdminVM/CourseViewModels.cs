@@ -16,6 +16,7 @@ namespace LMS.ViewModels.Admin
         public string Name            { get; set; } = string.Empty;
         public string? Description    { get; set; }
         public int?    CreditHours     { get; set; }
+        public string JoinCode { get;set;}
         public string TeacherName     { get; set; } = "غير محدد";
         public int    EnrollmentCount { get; set; }
     }
@@ -37,6 +38,8 @@ namespace LMS.ViewModels.Admin
         [Range(1, 10)]
         [Display(Name = "عدد الساعات")]
         public int CreditHours { get; set; } = 3;
+
+      
 
         [Display(Name = "الأستاذ المسؤول")]
         public string? TeacherId { get; set; }       // ApplicationUser.Id

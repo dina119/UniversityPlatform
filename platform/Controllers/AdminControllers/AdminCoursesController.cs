@@ -34,7 +34,8 @@ namespace LMS.Controllers
                     Description     = c.Description,
                     CreditHours     = c.CreditHours,
                     TeacherName     = c.Teacher != null ? c.Teacher.FullName : "Unassigned",
-                    EnrollmentCount = c.Enrollments.Count
+                    EnrollmentCount = c.Enrollments.Count,
+                     JoinCode=c.JoinCode
                 })
                 .ToListAsync();
 
@@ -66,7 +67,9 @@ namespace LMS.Controllers
                 Title       = vm.Name,
                 Description = vm.Description,
                 CreditHours = vm.CreditHours,
-                TeacherId   = vm.TeacherId
+                TeacherId   = vm.TeacherId,
+                  JoinCode= GenerateJoinCode()
+                 
             };
 
             _db.Courses.Add(course);
@@ -137,6 +140,11 @@ namespace LMS.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+
+         private static string GenerateJoinCode()
+        {
+            return Guid.NewGuid().ToString("N")[..8].ToUpper();
+        }
         // ────────────────────────────────────────────────────────────────────────
         private async Task<IEnumerable<SelectListItem>> GetTeacherSelectListAsync()
         {
