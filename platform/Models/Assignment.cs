@@ -31,8 +31,8 @@ namespace platform.Models
         // ── Foreign Keys ──
         public int CourseId { get; set; }
  
-        [Required]
-        public string TeacherId { get; set; }
+       
+        public string? TeacherId { get; set; }
  
         // ── Navigation ──
         [ForeignKey("CourseId")]

@@ -409,7 +409,6 @@ namespace platform.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("TeacherId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Title")
@@ -691,8 +690,7 @@ namespace platform.Migrations
                     b.HasOne("platform.Models.ApplicationUser", "Teacher")
                         .WithMany("TaughtCourses")
                         .HasForeignKey("TeacherId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Teacher");
                 });

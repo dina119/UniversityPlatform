@@ -13,8 +13,8 @@ namespace platform.Models
         [Display(Name = "وصف المادة")]
         public string Description { get; set; }
  
-        [Required]
-        public string TeacherId { get; set; }
+     
+        public string? TeacherId { get; set; }
 
         [Display(Name ="رقم المادة")]
         [Required]

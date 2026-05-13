@@ -1,4 +1,4 @@
-using LMS.Data;
+﻿using LMS.Data;
 using LMS.ViewModels.Admin;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -149,20 +149,62 @@ namespace LMS.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // POST /Admin/Teachers/Delete/id
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(string id)
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> Delete(string id)
+{
+    var user = await _userManager.FindByIdAsync(id);
+    if (user is null || !await _userManager.IsInRoleAsync(user, "Teacher"))
+        return NotFound();
+
+    try
+    {
+        // 1. فك ارتباط المقررات (نجعل المعلم مجهول للحفاظ على الكورس)
+        var teacherCourses = await _db.Courses.Where(c => c.TeacherId == id).ToListAsync();
+        foreach (var course in teacherCourses)
         {
-            var user = await _userManager.FindByIdAsync(id);
-            if (user is null || !await _userManager.IsInRoleAsync(user, "Teacher"))
-                return NotFound();
-
-            // Courses FK = SetNull ? courses remain, teacher becomes null
-            await _userManager.DeleteAsync(user);
-
-            TempData["Success"] = "?? ??? ??????? ?????.";
-            return RedirectToAction(nameof(Index));
+            course.TeacherId = null;
         }
+
+        // 2. مسح إعلانات المعلم
+        var teacherAnnouncements = await _db.Announcements.Where(a => a.TeacherId == id).ToListAsync();
+        if (teacherAnnouncements.Any())
+        {
+            _db.Announcements.RemoveRange(teacherAnnouncements);
+        }
+
+        // 3. مسح واجبات المعلم (ملاحظة: هذا سيحذف تسليمات الطلاب المرتبطة بهذه الواجبات)
+        var teacherAssignments = await _db.Assignments.Where(a => a.TeacherId == id).ToListAsync();
+        if (teacherAssignments.Any())
+        {
+            _db.Assignments.RemoveRange(teacherAssignments);
+        }
+
+        // 4. مسح تفاعل المعلم مع أسئلة الطلاب
+        var teacherQuestions = await _db.StudentQuestions.Where(q => q.TeacherId == id).ToListAsync();
+        if (teacherQuestions.Any())
+        {
+            _db.StudentQuestions.RemoveRange(teacherQuestions);
+        }
+
+        // 5. الأهم: حفظ كل عمليات التنظيف هذه في الداتابيز أولاً قبل حذف المعلم
+        await _db.SaveChangesAsync(); 
+
+        // 6. الآن قاعدة البيانات لا تملك أي شيء يربطها بهذا المعلم، سيتم الحذف بنجاح تام!
+        var result = await _userManager.DeleteAsync(user);
+
+        if (result.Succeeded)
+            TempData["Success"] = "تم حذف الأستاذ بنجاح، وتم تنظيف النظام من إعلاناته وواجباته.";
+        else
+            TempData["Error"] = "حدث خطأ داخلي في UserManager أثناء الحذف.";
     }
+    catch (Exception ex)
+    {
+        // إذا حدث خطأ سنرى رسالة واضحة بدلاً من الانهيار
+        TempData["Error"] = "حدث خطأ غير متوقع أثناء محاولة تنظيف بيانات المعلم.";
+    }
+
+    return RedirectToAction(nameof(Index));
+}
+}
 }
