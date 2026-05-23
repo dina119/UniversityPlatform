@@ -29,6 +29,28 @@ namespace platform.Controllers
             _env = env;
         }
 
+        // ── GET: /Assignment/MyCourses ───────────────────────────────────────────────
+public async Task<IActionResult> MyCourses()
+{
+    var teacher = await _userManager.GetUserAsync(User);
+ 
+    var courses = await _db.Courses
+        .Where(c => c.TeacherId == teacher.Id)
+        .Select(c => new TeacherAssignmentCourseViewModel
+        {
+            CourseId    = c.Id,
+            CourseName  = c.Title,                 
+            AssignmentsCount  = c.Assignments.Count,
+            PendingGradeCount = c.Assignments
+                .SelectMany(a => a.Submissions)
+                .Count(s => s.Status == SubmissionStatus.Submitted)
+        })
+        .OrderBy(c => c.CourseName)
+        .ToListAsync();
+ 
+    return View(courses);
+}
+
         // ── GET: /Assignment/Index/{courseId} ────────────────────────────────
         public async Task<IActionResult> Index(int courseId)
         {

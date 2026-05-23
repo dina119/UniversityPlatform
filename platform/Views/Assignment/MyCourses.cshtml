@@ -1,0 +1,352 @@
+@model IEnumerable<platform.ViewModels.TeacherAssignmentCourseViewModel>
+@{
+    ViewData["Title"] = "إدارة الواجبات";
+    Layout = "~/Views/Shared/_TeacherLayout.cshtml";
+}
+
+<div class="mc-wrap" dir="rtl">
+
+    <!-- ── Page Header ─────────────────────────────────────────────────── -->
+    <div class="mc-header">
+        <div class="mc-header-text">
+            <p class="mc-eyebrow">لوحة المدرّس</p>
+            <h1 class="mc-title">إدارة الواجبات</h1>
+            <p class="mc-sub">اختر مادة لعرض واجباتها وإدارة تسليمات الطلاب</p>
+        </div>
+        <div class="mc-header-stat">
+            <span class="stat-bubble">
+                <span class="stat-n">@Model.Count()</span>
+                <span class="stat-l">مادة</span>
+            </span>
+            <span class="stat-bubble pending">
+                <span class="stat-n">@Model.Sum(c => c.PendingGradeCount)</span>
+                <span class="stat-l">بانتظار التصحيح</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- ── Empty State ──────────────────────────────────────────────────── -->
+    @if (!Model.Any())
+    {
+        <div class="mc-empty">
+            <div class="mc-empty-icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                     stroke="#94A3B8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+            </div>
+            <p class="mc-empty-title">لا توجد مواد مسندة إليك بعد</p>
+            <p class="mc-empty-sub">تواصل مع الإدارة لإسناد المواد الدراسية إلى حسابك</p>
+        </div>
+    }
+    else
+    {
+        <!-- ── Course Grid ───────────────────────────────────────────────── -->
+        <div class="mc-grid">
+            @foreach (var c in Model)
+            {
+                <div class="mc-card">
+                    <!-- Accent stripe – cycles through 6 palette colours -->
+                    <div class="mc-card-stripe stripe-@(((c.CourseId - 1) % 6) + 1)"></div>
+
+                    <div class="mc-card-body">
+                        <!-- Top row: code badge + pending alert -->
+                        <div class="mc-card-top">
+                            @if (!string.IsNullOrEmpty(c.CourseCode))
+                            {
+                                <span class="mc-code-badge">@c.CourseCode</span>
+                            }
+                            @if (c.PendingGradeCount > 0)
+                            {
+                                <span class="mc-pending-badge">
+                                    @c.PendingGradeCount تسليم بانتظار التصحيح
+                                </span>
+                            }
+                        </div>
+
+                        <!-- Course name -->
+                        <h2 class="mc-card-name" title="@c.CourseName">@c.CourseName</h2>
+
+                        <!-- Stats row -->
+                        <div class="mc-stats">
+                            <div class="mc-stat">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="16" y1="13" x2="8" y2="13"/>
+                                    <line x1="16" y1="17" x2="8" y2="17"/>
+                                    <polyline points="10 9 9 9 8 9"/>
+                                </svg>
+                                <span>@c.AssignmentsCount واجب</span>
+                            </div>
+                        </div>
+
+                        <!-- Action button -->
+                        <a asp-controller="Assignment"
+                           asp-action="Index"
+                           asp-route-courseId="@c.CourseId"
+                           class="mc-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                            </svg>
+                            إدارة الواجبات
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+/* ── Reset & Base ────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+.mc-wrap {
+    width: 96%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+    font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    direction: rtl;
+}
+
+/* ── Page Header ─────────────────────────────────────────────────────────── */
+.mc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.mc-eyebrow {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #335495;
+    margin: 0 0 0.35rem;
+}
+
+.mc-title {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #0F172A;
+    margin: 0 0 0.4rem;
+    line-height: 1.2;
+}
+
+.mc-sub {
+    font-size: 0.95rem;
+    color: #64748B;
+    margin: 0;
+}
+
+.mc-header-stat {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.stat-bubble {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    background: #F1F5F9;
+    border-radius: 14px;
+    min-width: 90px;
+    border: 1px solid #E2E8F0;
+}
+
+.stat-bubble.pending {
+    background: #FFFBEB;
+    border-color: #FDE68A;
+}
+
+.stat-n {
+    font-size: 1.75rem;
+    font-weight: 900;
+    color: #0F172A;
+    line-height: 1;
+}
+
+.stat-bubble.pending .stat-n { color: #D97706; }
+
+.stat-l {
+    font-size: 0.75rem;
+    color: #64748B;
+    margin-top: 3px;
+    white-space: nowrap;
+}
+
+/* ── Course Grid ─────────────────────────────────────────────────────────── */
+.mc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+/* ── Course Card ─────────────────────────────────────────────────────────── */
+.mc-card {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.mc-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 40px rgba(51, 84, 149, 0.10);
+    border-color: #BFDBFE;
+}
+
+/* Coloured top stripe */
+.mc-card-stripe {
+    height: 6px;
+    border-radius: 0; /* flush to card top */
+}
+
+.stripe-1 { background: linear-gradient(90deg, #335495, #5B8DEF); }
+.stripe-2 { background: linear-gradient(90deg, #0CA678, #34D399); }
+.stripe-3 { background: linear-gradient(90deg, #9333EA, #C084FC); }
+.stripe-4 { background: linear-gradient(90deg, #F59E0B, #FCD34D); }
+.stripe-5 { background: linear-gradient(90deg, #EF4444, #FCA5A5); }
+.stripe-6 { background: linear-gradient(90deg, #0EA5E9, #7DD3FC); }
+
+.mc-card-body {
+    padding: 1.4rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+/* Top row */
+.mc-card-top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.85rem;
+    min-height: 26px;
+}
+
+.mc-code-badge {
+    padding: 3px 10px;
+    background: #EEF2FF;
+    color: #335495;
+    border-radius: 99px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.mc-pending-badge {
+    padding: 3px 10px;
+    background: #FFFBEB;
+    color: #D97706;
+    border: 1px solid #FDE68A;
+    border-radius: 99px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* Course name */
+.mc-card-name {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0 0 1rem;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Stats */
+.mc-stats {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+}
+
+.mc-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.88rem;
+    color: #475569;
+    font-weight: 600;
+}
+
+.mc-stat svg { color: #64748B; flex-shrink: 0; }
+
+/* Push button to bottom */
+.mc-card-body > .mc-btn { margin-top: auto; }
+
+/* Action button */
+.mc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 20px;
+    background: #335495;
+    color: #fff;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.18s, transform 0.15s, box-shadow 0.18s;
+    box-shadow: 0 3px 12px rgba(51, 84, 149, 0.22);
+    width: 100%;
+}
+
+.mc-btn:hover {
+    background: #1e3a8a;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(51, 84, 149, 0.30);
+    color: #fff;
+}
+
+/* ── Empty State ─────────────────────────────────────────────────────────── */
+.mc-empty {
+    text-align: center;
+    padding: 5rem 2rem;
+    background: #fff;
+    border: 2px dashed #CBD5E1;
+    border-radius: 20px;
+}
+
+.mc-empty-icon {
+    width: 80px; height: 80px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+}
+
+.mc-empty-title { font-size: 1.15rem; font-weight: 800; color: #1E293B; margin-bottom: 0.5rem; }
+.mc-empty-sub   { font-size: 0.95rem; color: #64748B; }
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@@media (max-width: 768px) {
+    .mc-header { flex-direction: column; }
+    .mc-header-stat { width: 100%; justify-content: flex-start; }
+    .mc-grid { grid-template-columns: 1fr; }
+}
+</style>
